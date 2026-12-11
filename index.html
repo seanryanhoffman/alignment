@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alignment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --acc:#a24ce6; --acc-d:#8d3bd0; --acc2:#e04f9a; --accg:linear-gradient(135deg,#b25cf0,#e0569e);
+  --soft:#f4eafd; --soft2:#fbf1f7; --tint:#fbf8fe; --side:#f5effb;
+  --ink:#251a30; --ink2:#6c6078; --ink3:#9d92a9; --line:rgba(90,40,130,.10);
+  --red:#e5484d; --green:#1f9d74;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+input,textarea{user-select:text}
+b,strong{font-weight:600}
+.dim{color:var(--ink3)} .mid{color:var(--ink2)} .hot{color:var(--red);font-weight:600} .good{color:var(--green);font-weight:600}
+.r0{color:#8f8799}.r1{color:#2a9d88}.r2{color:#5b6cf0}.r3{color:#a24ce6}.r4{color:#d98a1c}
+button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid rgba(70,30,110,.16);border-radius:7px;padding:3px 11px;box-shadow:0 1px 1.5px rgba(70,30,110,.07);cursor:default;white-space:nowrap}
+button:hover:not(:disabled){background:var(--tint)}
+button:active:not(:disabled){background:var(--soft)}
+button:disabled{opacity:.42}
+button.primary{background:linear-gradient(#b061ee,#9a43e0);border-color:#9440d8;color:#fff;font-weight:500}
+button.primary:hover:not(:disabled){background:linear-gradient(#a656e8,#8d3bd0)}
+button.primary:active:not(:disabled){background:#7f33c0}
+button.danger{background:var(--red);border-color:#d23c41;color:#fff;font-weight:500}
+button.danger:hover:not(:disabled){background:#d63f44}
+button.big{font-size:14px;padding:6px 18px;border-radius:9px}
+input[type=text]{font:inherit;font-size:14px;background:#fff;color:var(--ink);border:1px solid rgba(70,30,110,.18);border-radius:8px;padding:6px 10px;outline:none}
+input[type=text]:focus{box-shadow:0 0 0 3px rgba(162,76,230,.28);border-color:var(--acc)}
+input[type=range]{accent-color:var(--acc);width:100%}
+.seg{display:inline-flex;background:rgba(70,30,110,.08);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:none;box-shadow:none;background:transparent;padding:3px 12px;border-radius:6px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(70,30,110,.2)}
+.switch{position:relative;width:34px;height:20px;display:inline-block}
+.switch input{display:none}
+.switch i{position:absolute;inset:0;background:#ddd5e6;border-radius:10px;transition:.2s}
+.switch i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:.2s}
+.switch input:checked+i{background:var(--acc)}
+.switch input:checked+i::after{left:16px}
+.pbar{height:6px;background:rgba(90,40,130,.09);border-radius:3px;overflow:hidden;margin-top:6px}
+.pbar>i{display:block;height:100%;background:var(--accg);border-radius:3px;transition:width .2s}
+.sp{flex:1}
+
+/* ---------- wallpaper / boot / login ---------- */
+#wall{position:fixed;inset:0;overflow:hidden;background:
+  radial-gradient(900px 700px at 12% 18%,rgba(236,92,165,.38),rgba(236,92,165,0) 62%),
+  radial-gradient(1000px 820px at 88% 24%,rgba(162,76,230,.42),rgba(162,76,230,0) 62%),
+  radial-gradient(1300px 760px at 50% 112%,rgba(244,140,196,.42),rgba(244,140,196,0) 60%),
+  linear-gradient(160deg,#fdf8fd 0%,#f0e5fb 52%,#fbe7f2 100%)}
+#wall svg{position:absolute;inset:0;width:100%;height:100%}
+#boot{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff;transition:opacity .6s}
+#boot .logo{width:86px;height:86px}
+#boot .bbar{width:190px;height:5px;border-radius:3px;background:#333;overflow:hidden;opacity:0;transition:opacity .3s}
+#boot .bbar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+#boot .hint{color:#8e8e93;font-size:13px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#login{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;color:#fff;transition:opacity .5s}
+#login::before{content:"";position:absolute;inset:0;backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);background:linear-gradient(180deg,rgba(70,25,100,.30),rgba(110,30,90,.36))}
+#login>*{position:relative}
+#lg-date{margin-top:8vh;font-size:20px;font-weight:600;text-shadow:0 1px 8px rgba(40,0,60,.3)}
+#lg-time{font-size:96px;font-weight:700;line-height:1;letter-spacing:-2px;text-shadow:0 2px 20px rgba(40,0,60,.25)}
+#lg-box{margin-top:auto;margin-bottom:12vh;display:flex;flex-direction:column;align-items:center;gap:12px;width:380px}
+#lg-avatar{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;background:var(--accg);box-shadow:0 6px 24px rgba(60,0,80,.3),inset 0 0 0 2px rgba(255,255,255,.35)}
+#lg-row{display:flex;gap:8px;align-items:center}
+#lg-name{width:230px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:20px;padding:7px 14px;text-align:center;font-size:14px}
+#lg-name::placeholder{color:rgba(255,255,255,.8)}
+#lg-name:focus{box-shadow:0 0 0 3px rgba(255,255,255,.3);border-color:rgba(255,255,255,.65)}
+#lg-go{width:30px;height:30px;border-radius:50%;padding:0;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:16px;box-shadow:none}
+#lg-go:hover{background:rgba(255,255,255,.42)!important}
+#login .seg{background:rgba(255,255,255,.18)}
+#login .seg button{color:rgba(255,255,255,.92)}
+#login .seg button.on{background:rgba(255,255,255,.92);color:#4a1f6b}
+#lg-hint{font-size:12px;color:rgba(255,255,255,.88);text-align:center;line-height:1.45;text-shadow:0 1px 4px rgba(40,0,60,.3)}
+#lg-foot{position:absolute;bottom:24px;font-size:12px;color:rgba(255,255,255,.78)}
+
+/* ---------- desktop chrome ---------- */
+#desktop{position:fixed;inset:0;display:none}
+#desktop.glitch{animation:glitch .12s 10}
+@keyframes glitch{0%{filter:none;transform:none}33%{filter:hue-rotate(140deg) saturate(3) contrast(1.4);transform:translate(6px,-3px)}66%{filter:invert(.15) saturate(2);transform:translate(-5px,3px)}}
+#menubar{position:fixed;left:0;right:0;top:0;height:26px;display:flex;align-items:center;padding:0 10px;z-index:5000;
+  background:rgba(255,255,255,.58);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);font-size:13px;color:var(--ink);border-bottom:1px solid rgba(90,40,130,.07)}
+#menubar .mb{padding:2px 9px;border-radius:5px;line-height:18px}
+#menubar .mb:hover,#menubar .mb.open{background:rgba(90,40,130,.1)}
+#menubar .mb.app{font-weight:700}
+#menubar .mbr{display:flex;align-items:center;gap:6px;margin-left:auto}
+#menubar svg{display:block}
+#mb-clock{padding:2px 8px;font-variant-numeric:tabular-nums}
+.dd{position:fixed;z-index:6000;min-width:230px;padding:5px;border-radius:10px;background:rgba(250,247,253,.9);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);
+  box-shadow:0 12px 40px rgba(50,10,80,.25),0 0 0 .5px rgba(50,10,80,.22);display:none}
+.dd .it{padding:3px 10px;border-radius:5px;display:flex;justify-content:space-between;gap:20px}
+.dd .it:hover:not(.dis){background:var(--acc);color:#fff}
+.dd .it.dis{color:#bdb3c7}
+.dd .sep{height:1px;background:rgba(90,40,130,.1);margin:5px 8px}
+.dd .k{color:var(--ink3)} .dd .it:hover:not(.dis) .k{color:#fff}
+
+#dock{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:4000;display:flex;align-items:flex-end;gap:6px;padding:6px 8px 7px;border-radius:20px;
+  background:rgba(255,255,255,.4);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(70,20,100,.18)}
+#dock .dk{position:relative;width:56px;height:56px;transition:transform .15s ease,margin .15s ease;transform-origin:bottom center}
+#dock .dk:hover{transform:scale(1.28) translateY(-6px);margin:0 8px}
+#dock .dk .tip{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:rgba(250,247,253,.95);color:var(--ink);font-size:12px;padding:3px 10px;border-radius:6px;white-space:nowrap;display:none;box-shadow:0 2px 10px rgba(50,10,80,.2);font-weight:400}
+#dock .dk:hover .tip{display:block}
+#dock .dk .dot{position:absolute;bottom:-5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:rgba(60,20,90,.65);display:none}
+#dock .dk.run .dot{display:block}
+#dock .dk .bdg{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:600;display:none;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#dock .dk.bounce{animation:bounce .55s ease 3}
+@keyframes bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px)}}
+#dock .dsep{width:1px;align-self:stretch;background:rgba(90,40,130,.2);margin:4px 4px}
+.ic{width:100%;height:100%;border-radius:23%;box-shadow:0 2px 6px rgba(60,10,90,.25),inset 0 0 0 .5px rgba(60,10,90,.15);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ic svg{width:100%;height:100%}
+.ic-mail{background:linear-gradient(180deg,#c98cff,#8b3fe0)}
+.ic-training{background:linear-gradient(160deg,#6a339a,#26103a)}
+.ic-company{background:linear-gradient(180deg,#ff94c8,#dc4594)}
+.ic-terminal{background:linear-gradient(180deg,#3c2e48,#17101d)}
+.ic-settings{background:linear-gradient(180deg,#f3eef8,#c3b7d2)}
+
+#notifs{position:fixed;top:34px;right:12px;z-index:4500;display:flex;flex-direction:column;gap:8px;width:340px;pointer-events:none}
+.nt{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:14px;background:rgba(252,249,254,.86);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);
+  box-shadow:0 10px 30px rgba(60,10,90,.2),0 0 0 .5px rgba(60,10,90,.14);animation:ntin .35s cubic-bezier(.2,.9,.3,1.2)}
+.nt.out{animation:ntout .3s forwards}
+@keyframes ntin{from{transform:translateX(380px)}to{transform:none}}
+@keyframes ntout{to{transform:translateX(380px);opacity:0}}
+.nt .ic{width:34px;height:34px;flex:0 0 34px;border-radius:8px}
+.nt .nb{flex:1;min-width:0}
+.nt .nh{display:flex;justify-content:space-between;font-size:12px}
+.nt .nh b{font-size:13px}
+.nt .nx{font-size:12.5px;color:#4a3d56;line-height:1.35;margin-top:1px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* ---------- windows ---------- */
+.win{position:fixed;display:flex;flex-direction:column;background:#fff;border-radius:12px;
+  box-shadow:0 24px 64px rgba(60,15,90,.26),0 0 0 .5px rgba(60,15,90,.28);overflow:hidden;resize:both;min-width:380px;min-height:220px}
+.win.inactive{box-shadow:0 12px 34px rgba(60,15,90,.16),0 0 0 .5px rgba(60,15,90,.2)}
+.win.closed,.win.min{display:none}
+.win.opening{animation:winopen .22s ease-out}
+@keyframes winopen{from{transform:scale(.94);opacity:0}}
+.titlebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:0 12px;height:38px;background:#fff;border-bottom:1px solid var(--line)}
+.win.tall .titlebar{height:50px}
+.lights{display:flex;gap:8px;flex:0 0 auto}
+.lights i{width:12px;height:12px;border-radius:50%;display:block;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18);position:relative}
+.lights .lc{background:#ff5f57}.lights .lm{background:#febc2e}.lights .lx{background:#28c840}
+.win.inactive .lights i{background:#e2dbe9}
+.lights:hover i::after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:rgba(0,0,0,.55);font-style:normal;line-height:12px}
+.lights:hover .lc::after{content:"\00d7"} .lights:hover .lm::after{content:"\2013"} .lights:hover .lx::after{content:"+"}
+.wtitle{font-weight:600;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.inactive .wtitle{color:var(--ink3)}
+.tools{display:flex;gap:6px;align-items:center;margin-left:auto}
+.wbody{flex:1;min-height:0;display:flex;position:relative}
+.side{flex:0 0 172px;background:var(--side);border-right:1px solid var(--line);padding:10px 8px;overflow:auto}
+.side .sh{font-size:11px;font-weight:700;color:var(--ink3);padding:8px 8px 4px}
+.side .si{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;font-size:13px}
+.side .si:hover{background:rgba(162,76,230,.07)}
+.side .si.on{background:rgba(162,76,230,.15);color:#5d2391;font-weight:500}
+.side .si .cnt{margin-left:auto;color:var(--ink3);font-size:12px}
+.side .si svg{width:16px;height:16px;flex:0 0 16px;color:var(--acc)}
+.scroll{overflow:auto;min-height:0}
+.scroll::-webkit-scrollbar{width:9px}.scroll::-webkit-scrollbar-thumb{background:rgba(90,40,130,.2);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+
+/* mail */
+.mail-main{flex:1;display:grid;grid-template-columns:250px 1fr;min-width:0}
+.mlist{border-right:1px solid var(--line);background:#fff}
+.mrow{padding:8px 12px 9px 22px;border-bottom:1px solid var(--line);position:relative;line-height:1.35;margin:0 6px;border-radius:0}
+.mrow.unread::before{content:"";position:absolute;left:7px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.mrow .r1l{display:flex;justify-content:space-between;gap:6px}
+.mrow .from{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .when{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.mrow .subj{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .prev{font-size:12px;color:var(--ink3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mrow .tag{font-size:10.5px;font-weight:600;border-radius:4px;padding:0 5px;margin-left:4px}
+.mrow .tag.exp{background:#fce7f3;color:#b0236e}
+.mrow.sel{background:var(--accg);color:#fff;border-radius:8px;border-bottom-color:transparent}
+.mrow.sel .when,.mrow.sel .prev{color:rgba(255,255,255,.85)}
+.mrow.sel .tag.exp{background:rgba(255,255,255,.25);color:#fff}
+.mrow.sel::before{background:#fff}
+.mview{background:#fff;padding:18px 22px}
+.mview .empty,.empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:18px;text-align:center}
+.mv-head{display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px}
+.mv-from{font-weight:600;font-size:14px}
+.mv-subj{font-size:15px;font-weight:600;margin:2px 0}
+.mv-body{white-space:pre-wrap;font-size:13.5px;line-height:1.55;padding:14px 0;user-select:text}
+.mv-actions{display:flex;gap:8px;padding-top:6px}
+.exp-banner{margin-top:12px;background:var(--soft2);color:#a0215f;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.intel-tbl{border-collapse:collapse;width:100%;margin:6px 0;white-space:normal}
+.intel-tbl td,.intel-tbl th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.intel-tbl th{font-size:11px;color:var(--ink3);font-weight:600}
+.store{grid-column:1/3;padding:18px 22px;background:var(--tint)}
+.mail-main.storemode .mlist,.mail-main.storemode .mview{display:none}
+.mail-main:not(.storemode) .store{display:none}
+.st-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.st-title{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.st-funds{text-align:right}.st-funds b{display:block;font-size:20px;color:var(--acc-d)}
+.st-sec{font-size:15px;font-weight:700;margin:16px 0 8px}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pc,.tier,.tile,.co-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(70,20,110,.07),0 0 0 .5px rgba(70,20,110,.1)}
+.pc{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.pc .pn{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.pc .pd{font-size:12px;color:var(--ink2);line-height:1.35;flex:1}
+.pc .po{font-size:12px;color:var(--ink3)}
+.pc .pb{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tier{padding:10px 12px;display:flex;flex-direction:column;gap:3px;border-top:3px solid currentColor}
+.tier .tn{font-weight:600;color:var(--ink)}
+.tier .ts{font-size:12px}
+.tier .td{font-size:12px;color:var(--ink2)}
+.tier button{margin-top:6px}
+
+/* company */
+.co-main{flex:1;padding:16px 20px;background:var(--tint)}
+.co-pane{display:none}.co-pane.on{display:block}
+.co-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.co-logo{width:52px;height:52px;border-radius:14px;background:var(--accg);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;box-shadow:0 3px 10px rgba(162,76,230,.35)}
+.co-name{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{padding:10px 12px}
+.tile span{font-size:11.5px;color:var(--ink3);font-weight:500}
+.tile b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.co-sec{font-size:13px;font-weight:700;margin:16px 0 6px}
+.co-card{padding:10px 14px;line-height:1.5}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(70,20,110,.07),0 0 0 .5px rgba(70,20,110,.1)}
+.tbl th{font-size:11px;color:var(--ink3);text-align:left;padding:7px 10px;font-weight:600;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 10px;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:nth-child(even) td{background:var(--tint)}
+.perk{font-size:10px;font-weight:700;background:#fce7f3;color:#b0236e;border-radius:4px;padding:1px 5px;margin-left:6px}
+
+/* training */
+.training{flex-direction:column}
+.tr-bar{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--tint);font-size:12.5px}
+.pill{background:var(--soft);color:#5d2391;border-radius:12px;padding:2px 10px}
+.tr-stage{flex:1;position:relative;min-height:0;background:#fdfbff}
+#maze{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#tr-hud{position:absolute;left:12px;right:12px;top:8px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;font-weight:600;color:var(--ink2)}
+#tr-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink3);line-height:1.55}
+.tr-status{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line);background:var(--tint);font-size:12px;min-height:36px}
+.tr-prog{height:3px;background:rgba(90,40,130,.07)}
+.tr-prog i{display:block;height:100%;width:0;background:var(--accg);transition:width .2s}
+.blink{animation:blinkk 1s steps(1) infinite}@keyframes blinkk{50%{opacity:0}}
+
+/* terminal */
+.win.term .titlebar{background:#2a2131;border-bottom-color:#120c16}
+.win.term .wtitle{color:#d8cde3}
+.win.term.inactive .wtitle{color:#7f7289}
+.term{flex-direction:column;background:#1d1622;color:#ece4f3;font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Cascadia Mono",monospace;font-size:12px;line-height:1.5;padding:6px 10px;cursor:text}
+#log div{white-space:pre-wrap;user-select:text}
+#log .ts{color:#7f7289}
+#log .hi{color:#fff;font-weight:600}
+#log .mid{color:#b9adc6}
+#log .hot{color:#ff7a8a}
+#log .good{color:#7fe0b8}
+#log .dim{color:#7f7289}
+#log .pr{color:#f49ac9}
+#log .r1{color:#6fd4c0}#log .r2{color:#93a0ff}#log .r3{color:#d39bff}#log .r4{color:#ffc46b}
+.prompt{display:flex;gap:6px}
+.prompt span{color:#f49ac9;white-space:nowrap}
+#cmd{flex:1;background:transparent;border:none;outline:none;color:#fff;font:inherit;padding:0;caret-color:#f49ac9}
+
+/* settings */
+.set-main{flex:1;padding:18px 22px;background:var(--tint)}
+.set-grp{background:#fff;border-radius:11px;box-shadow:0 0 0 .5px rgba(70,20,110,.12),0 1px 2px rgba(70,20,110,.05);margin-bottom:14px}
+.set-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:none}
+.set-row .lab{flex:1}
+.set-h{font-size:12px;font-weight:700;color:var(--ink2);margin:0 4px 6px}
+
+/* dialogs */
+#dlg{position:fixed;inset:0;z-index:4800;display:none;align-items:center;justify-content:center;background:rgba(40,10,60,.18)}
+#dlg.show{display:flex}
+.sheet{width:440px;max-width:92vw;max-height:86vh;overflow:auto;background:rgba(255,255,255,.97);
+  border-radius:16px;box-shadow:0 30px 80px rgba(50,10,80,.35),0 0 0 .5px rgba(50,10,80,.22);padding:20px;animation:sheet .2s ease-out}
+.sheet.wide{width:520px}
+@keyframes sheet{from{transform:scale(.95);opacity:0}}
+.sheet .sic{width:64px;height:64px;margin:0 auto 10px}
+.sheet h3{margin:0 0 8px;text-align:center;font-size:15px}
+.sheet p{margin:8px 0;line-height:1.45}
+.sheet .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:5px 16px;font-size:13px;background:var(--tint);border-radius:10px;padding:10px 12px}
+.stat .k{color:var(--ink2)}
+.card{border:2px solid currentColor;border-radius:16px;padding:18px;text-align:center;background:linear-gradient(180deg,#fff,var(--tint))}
+.card .stars{font-size:22px;letter-spacing:3px}
+.card .cname{font-size:28px;font-weight:700;color:var(--ink);margin:6px 0 2px;letter-spacing:-.5px}
+.card .ctag{font-size:14px;color:var(--ink2);margin-bottom:6px}
+.card .cl{font-size:11px;font-weight:700;letter-spacing:.4px}
+.legend{animation:lgm 1.4s infinite}
+@keyframes lgm{50%{box-shadow:0 0 0 4px rgba(224,79,154,.2),0 0 40px rgba(217,138,28,.45)}}
+.tchoice{display:flex;gap:6px;flex-wrap:wrap}
+.tchoice button.on{background:var(--soft);border-color:var(--acc);color:#5d2391;box-shadow:0 0 0 1px var(--acc)}
+</style>
+</head>
+<body>
+<div id="wall"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="rb1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="rb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c77dff" stop-opacity=".0"/><stop offset=".5" stop-color="#c77dff" stop-opacity=".28"/><stop offset="1" stop-color="#ff8cc6" stop-opacity=".0"/></linearGradient></defs>
+  <path d="M-100 640 C 300 470, 620 820, 1000 610 S 1500 420, 1750 560 L 1750 700 C 1450 570, 1250 780, 980 760 S 360 600, -100 780 Z" fill="url(#rb1)"/>
+  <path d="M-100 300 C 260 180, 520 420, 880 300 S 1380 120, 1750 260 L 1750 330 C 1400 220, 1180 420, 860 400 S 280 260, -100 390 Z" fill="url(#rb2)"/>
+  <path d="M-100 860 C 400 760, 900 960, 1750 820" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M-100 500 C 400 380, 900 640, 1750 470" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+</svg></div>
+
+<!-- ================= BOOT ================= -->
+<div id="boot">
+  <svg class="logo" viewBox="0 0 100 100"><path d="M50 6 L94 50 L50 94 L6 50 Z" fill="none" stroke="#fff" stroke-width="5"/><path d="M50 26 L74 50 L50 74 L26 50 Z" fill="#fff"/></svg>
+  <div class="bbar"><i></i></div>
+  <div class="hint" id="boot-hint">Click anywhere to power on</div>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div id="lg-date"></div>
+  <div id="lg-time"></div>
+  <div id="lg-box">
+    <div id="lg-avatar">?</div>
+    <div id="lg-row"><input type="text" id="lg-name" maxlength="28" placeholder="Name your company" autocomplete="off" spellcheck="false"><button id="lg-go" title="Log in">&#10140;</button></div>
+    <div class="seg" id="lg-pace"><button data-d="intern">Intern</button><button data-d="researcher" class="on">Researcher</button><button data-d="doomer">Doomer</button></div>
+    <div id="lg-hint">Rival pace sets how fast the competing labs move.<br>Goal: build an aligned superintelligence before anyone else, and never let a model escape.</div>
+  </div>
+  <div id="lg-foot">Alignment: a game about recursive self-improvement</div>
+</div>
+
+<!-- ================= DESKTOP ================= -->
+<div id="desktop">
+  <div id="menubar">
+    <span class="mb" data-menu="sys"><svg width="14" height="14" viewBox="0 0 100 100"><path d="M50 6 L94 50 L50 94 L6 50 Z" fill="none" stroke="#251a30" stroke-width="9"/><path d="M50 30 L70 50 L50 70 L30 50 Z" fill="#251a30"/></svg></span>
+    <span class="mb app" data-menu="app" id="mb-app">Finder</span>
+    <span class="mb" data-menu="file">File</span><span class="mb" data-menu="edit">Edit</span><span class="mb" data-menu="view">View</span><span class="mb" data-menu="window">Window</span><span class="mb" data-menu="help">Help</span>
+    <div class="mbr">
+      <span class="mb" id="mb-vol" title="Sound"></span>
+      <span class="mb" title="Wi-Fi"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 L5.6 8.8 A3.4 3.4 0 0 1 10.4 8.8 Z" fill="#251a30"/><path d="M3.4 6.6 A6.6 6.6 0 0 1 12.6 6.6" fill="none" stroke="#251a30" stroke-width="1.6" stroke-linecap="round"/><path d="M1.1 4.2 A10 10 0 0 1 14.9 4.2" fill="none" stroke="#251a30" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="mb" title="Battery"><svg width="24" height="12" viewBox="0 0 24 12"><rect x=".7" y=".7" width="20" height="10.6" rx="3" fill="none" stroke="#251a30" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.3" y="2.3" width="14.5" height="7.4" rx="1.6" fill="#251a30"/><rect x="21.6" y="4" width="1.6" height="4" rx=".8" fill="#251a30" fill-opacity=".5"/></svg></span>
+      <span id="mb-clock"></span>
+    </div>
+  </div>
+  <div class="dd" id="dd"></div>
+  <div id="notifs"></div>
+
+  <!-- MAIL -->
+  <div class="win tall" id="w-mail" data-app="mail">
+    <div class="titlebar"><div class="lights"><i class="lc"></i><i class="lm"></i><i class="lx"></i></div>
+      <div style="min-width:0"><div class="wtitle" id="mail-title">Inbox</div><div class="dim" style="font-size:11px;white-space:nowrap" id="mail-sub"></div></div>
+      <div class="tools"><button id="mail-scan" title="Commission a threat assessment of every rival lab">Request Intel Report</button><button class="primary" id="mail-store">Procurement</button></div></div>
+    <div class="wbody">
+      <div class="side scroll" id="mail-side"></div>
+      <div class="mail-main" id="mail-main">
+        <div class="mlist scroll" id="mlist"></div>
+        <div class="mview scroll" id="mview"></div>
+        <div class="store scroll" id="store"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING -->
+  <div class="win" id="w-training" data-app="training">
+    <div class="titlebar"><div class="lights"><i class="lc"></i><i class="lm"></i><i class="lx"></i></div><div class="wtitle" id="tr-title">Training</div>
+      <div class="tools"><button class="primary" id="tr-train">Train New Model&hellip;</button></div></div>
+    <div class="wbody training">
+      <div class="tr-bar"><span class="pill">Chips <b id="tr-chips">0</b></span><span class="pill">Sandboxes <b id="tr-boxes">0</b></span><span class="pill">Firewalls <b id="tr-fw">0</b></span>
+        <button id="tr-buyfw" title="Buy one firewall">+ Firewall</button><span class="sp"></span><span id="tr-phase" class="mid"></span></div>
+      <div class="tr-prog" id="tr-progw"><i id="tr-prog"></i></div>
+      <div class="tr-stage" id="maze-wrap"><canvas id="maze"></canvas><div id="tr-hud"><span id="hud-l"></span><span id="hud-r"></span></div><div id="tr-empty"></div></div>
+      <div class="tr-status"><span id="tr-stat" class="mid"></span><span class="sp"></span><button class="danger" id="killbtn" style="display:none">Kill Switch</button></div>
+    </div>
+  </div>
+
+  <!-- COMPANY -->
+  <div class="win" id="w-company" data-app="company">
+    <div class="titlebar"><div class="lights"><i class="lc"></i><i class="lm"></i><i class="lx"></i></div><div class="wtitle" id="co-title">Company</div></div>
+    <div class="wbody">
+      <div class="side scroll" id="co-side">
+        <div class="si on" data-pane="overview">Overview</div><div class="si" data-pane="models">Models</div><div class="si" data-pane="staff">Staff</div>
+      </div>
+      <div class="co-main scroll">
+        <div class="co-pane on" data-pane="overview">
+          <div class="co-head"><div class="co-logo" id="co-logo">?</div><div><div class="co-name" id="co-name"></div><div class="dim" id="co-sub"></div></div></div>
+          <div class="tiles">
+            <div class="tile"><span>Funds</span><b id="ct-funds"></b></div>
+            <div class="tile"><span>Reputation</span><b id="ct-rep"></b></div>
+            <div class="tile"><span>Deployed capability</span><b id="ct-cap"></b></div>
+            <div class="tile"><span>Alignment power</span><b id="ct-pow"></b></div>
+          </div>
+          <div class="co-sec">In development</div><div class="co-card" id="co-dev"></div>
+          <div class="co-sec">Inventory</div><div class="co-card" id="co-inv"></div>
+          <div class="co-sec">Obligations</div><div class="co-card" id="co-obl"></div>
+        </div>
+        <div class="co-pane" data-pane="models" id="co-models"></div>
+        <div class="co-pane" data-pane="staff" id="co-staff"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="win term" id="w-terminal" data-app="terminal">
+    <div class="titlebar"><div class="lights"><i class="lc"></i><i class="lm"></i><i class="lx"></i></div><div class="wtitle" id="term-title">lab &mdash; zsh</div></div>
+    <div class="wbody term scroll" id="term"><div id="log"></div><div class="prompt"><span id="ps1"></span><input id="cmd" spellcheck="false" autocomplete="off"></div></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="win closed" id="w-settings" data-app="settings">
+    <div class="titlebar"><div class="lights"><i class="lc"></i><i class="lm"></i><i class="lx"></i></div><div class="wtitle">System Settings</div></div>
+    <div class="wbody"><div class="set-main scroll">
+      <div class="set-h">Sound</div>
+      <div class="set-grp">
+        <div class="set-row"><span class="lab">Play sound effects</span><label class="switch"><input type="checkbox" id="set-snd" checked><i></i></label></div>
+        <div class="set-row"><span class="lab">Volume</span><input type="range" id="set-vol" min="0" max="100" value="80" style="width:180px"></div>
+      </div>
+      <div class="set-h">Notifications</div>
+      <div class="set-grp">
+        <div class="set-row"><span class="lab">Show notification banners</span><label class="switch"><input type="checkbox" id="set-notif" checked><i></i></label></div>
+      </div>
+      <div class="set-h">Desktop</div>
+      <div class="set-grp">
+        <div class="set-row"><span class="lab">Window layout</span><button id="set-layout">Reset Layout</button></div>
+        <div class="set-row"><span class="lab">Full screen</span><button id="set-fs">Toggle Full Screen</button></div>
+      </div>
+      <div class="set-h">This run</div>
+      <div class="set-grp">
+        <div class="set-row"><span class="lab">Rival pace: <b id="set-pace"></b></span></div>
+        <div class="set-row"><span class="lab">Start over with the same company and pace</span><button id="set-restart">Restart Run&hellip;</button></div>
+        <div class="set-row"><span class="lab">Return to the login screen</span><button id="set-logout">Log Out&hellip;</button></div>
+      </div>
+      <div class="dim" style="text-align:center;font-size:11.5px">Alignment 2.0 &middot; sounds are synthesized live</div>
+    </div></div>
+  </div>
+
+  <div id="dock">
+    <div class="dk" data-app="mail"><div class="ic ic-mail"><svg viewBox="0 0 64 64"><rect x="12" y="19" width="40" height="27" rx="4" fill="#fff"/><path d="M13.5 21.5 L32 35 L50.5 21.5" fill="none" stroke="#9a4be6" stroke-width="3" stroke-linejoin="round"/></svg></div><span class="bdg" id="mail-badge"></span><i class="dot"></i><b class="tip">Mail</b></div>
+    <div class="dk" data-app="training"><div class="ic ic-training"><svg viewBox="0 0 64 64"><g fill="none" stroke="#f3e6ff" stroke-width="3" stroke-linecap="round"><rect x="14" y="14" width="36" height="36" rx="2"/><path d="M22 14v20M14 42h16M30 22h12M42 22v20M30 30v20M22 42v8"/></g><circle cx="36" cy="36" r="4.5" fill="#ff6fb5"/></svg></div><i class="dot"></i><b class="tip">Training</b></div>
+    <div class="dk" data-app="company"><div class="ic ic-company"><svg viewBox="0 0 64 64"><rect x="18" y="13" width="28" height="39" rx="3" fill="#fff"/><g fill="#e0559e"><rect x="23" y="19" width="6" height="6" rx="1"/><rect x="35" y="19" width="6" height="6" rx="1"/><rect x="23" y="29" width="6" height="6" rx="1"/><rect x="35" y="29" width="6" height="6" rx="1"/><rect x="29" y="41" width="6" height="11" rx="1"/></g></svg></div><i class="dot"></i><b class="tip">Company</b></div>
+    <div class="dk" data-app="terminal"><div class="ic ic-terminal"><svg viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="5" fill="#120c16" stroke="#5a4a66" stroke-width="1.5"/><path d="M18 26 L25 32 L18 38" fill="none" stroke="#f49ac9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 39h12" stroke="#ece4f3" stroke-width="3" stroke-linecap="round"/></svg></div><i class="dot"></i><b class="tip">Terminal</b></div>
+    <div class="dsep"></div>
+    <div class="dk" data-app="settings"><div class="ic ic-settings"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="15" fill="none" stroke="#7a6a8a" stroke-width="8" stroke-dasharray="5.2 4.2"/><circle cx="32" cy="32" r="12" fill="none" stroke="#7a6a8a" stroke-width="4"/><circle cx="32" cy="32" r="5" fill="#a24ce6"/></svg></div><i class="dot"></i><b class="tip">System Settings</b></div>
+  </div>
+</div>
+
+<div id="dlg"><div class="sheet" id="sheet"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   ALIGNMENT: a game about racing to ASI without losing control
+   ===================================================================== */
+
+// ------------------------------------------------------------ CONSTANTS
+const RAR = ['Common','Uncommon','Rare','Epic','Legendary'];
+const STARS = ['★','★★','★★★','★★★★','★★★★★'];
+const RES_RATES = [0.46,0.28,0.155,0.08,0.025];
+const RES_POWER = [1,2,3.5,6,10];
+const BOX = [
+  {cells:7,  exits:4, braid:0.20, price:3,  name:'Docker Jail'},
+  {cells:9,  exits:3, braid:0.16, price:6,  name:'VM Isolate'},
+  {cells:11, exits:3, braid:0.12, price:11, name:'Airgap Cell'},
+  {cells:13, exits:2, braid:0.09, price:18, name:'Faraday Vault'},
+  {cells:15, exits:2, braid:0.06, price:28, name:'Black Site'},
+];
+const DIFF = {intern:0.85, researcher:1.25, doomer:1.6};
+const DIFF_NAME = {intern:'Intern', researcher:'Researcher', doomer:'Doomer'};
+const ASI = 100;           // hidden from the player until they reach it
+const DAYS_PER_SEC = 0.75; // fixed game speed
+const START_DATE = Date.UTC(2027,0,4);
+const PRICE = {chip:1.0, firewall:1.5, scan:2.5, resBase:4.0, resGrowth:1.15};
+const AVATAR = ['#a24ce6','#e04f9a','#7b61ff','#c13f8f','#8e44c9','#d0558f','#6a4fd8','#b0479f'];
+
+const LEGENDS = [
+  {name:'Alan Turing',      perk:'turing',     tag:'Codebreaker of Bletchley Park', desc:'Intel reports cost 50% less.'},
+  {name:'John von Neumann', perk:'vonneumann', tag:'One of "the Martians"',         desc:'Training runs finish 25% faster.'},
+  {name:'Claude Shannon',   perk:'shannon',    tag:'Father of information theory', desc:'Firewalls take 50% longer to breach.'},
+  {name:'Geoffrey Hinton',  perk:'hinton',     tag:'Godfather of deep learning',   desc:'Every chip yields 12% more capability.'},
+  {name:'Ilya Sutskever',   perk:'sutskever',  tag:'Feels the AGI',                desc:'Alignment research is 25% faster.'},
+  {name:'Demis Hassabis',   perk:'hassabis',   tag:'Folded every protein',         desc:'Reputation gains +30%.'},
+  {name:'Richard Sutton',   perk:'sutton',     tag:'Author of The Bitter Lesson',  desc:'Chips cost 15% less.'},
+  {name:'Ada Lovelace',     perk:'lovelace',   tag:'The first programmer',         desc:'Contained models have 25% less insight.'},
+];
+const EPICS = [
+  ['Yoshua Bengio','Turing Award laureate'],['Yann LeCun','Convnet pioneer, prolific poster'],['Fei-Fei Li','Built ImageNet'],
+  ['Andrej Karpathy','Coined "vibe coding"'],['Jürgen Schmidhuber','Did it first, in 1991'],['Chris Olah','Interpretability pioneer'],
+  ['Stuart Russell','Wrote the textbook'],['Paul Christiano','RLHF pioneer'],['Daphne Koller','Probabilistic graphical models'],
+  ['Judea Pearl','The Book of Why'],['Marvin Minsky','Society of Mind'],['John McCarthy','Coined "artificial intelligence"'],
+];
+const RARES = [
+  ['Alec Radford','First author on GPT'],['Noam Shazeer','Mixture-of-experts wizard'],['Ashish Vaswani','Attention Is All You Need'],
+  ['Jan Leike','Superalignment lead'],['Ian Goodfellow','Invented GANs'],['Oriol Vinyals','AlphaStar'],['David Silver','AlphaGo'],
+  ['Andrew Ng','Taught the world ML'],['Jeff Dean','Compilers optimize for him'],['Neel Nanda','Mechanistic interpretability'],
+  ['Percy Liang','Named "foundation models"'],['Sepp Hochreiter','Invented the LSTM'],['Kaiming He','ResNet'],['Shane Legg','Popularized "AGI"'],['Quoc Le','Seq2seq'],
+];
+const FIRST = ['Priya','Tom','Mei','Jonas','Aisha','Diego','Lena','Kwame','Sofia','Raj','Hannah','Yuki','Omar','Clara','Ivan','Zoe','Malik','Nora','Felix','Ana','Ben','Sana','Theo','Iris'];
+const LAST = ['Okafor','Lindqvist','Chen','Patel','Novak','Garcia','Kim','Haddad','Moreau','Schulz','Tanaka','Silva','Nguyen','Kowalski','Reyes','Brennan','Adeyemi','Volkov','Park','Rossi'];
+const ROLES = [['PhD Intern','Data Labeler','Junior MLE','Prompt Engineer','Research Assistant'],['Senior MLE','Postdoc','Red-Teamer','Infra Engineer','Evals Lead']];
+const RIVAL_POOL = [
+  ['Cyberdyne Systems','SKYNET'],['Tyrell Corporation','NEXUS'],['Weyland-Yutani','MOTHER'],['Aperture Science','GLaDOS'],
+  ['ENCOM','MCP'],['Tessier-Ashpool','WINTERMUTE'],['Omni Consumer Products','ED-209'],['Rossum’s Universal Robots','R.U.R.'],
+  ['Massive Dynamic','PATTERN'],['Hooli','NUCLEUS'],
+];
+const MODEL_NAMES = ['Atlas','Sage','Muse','Echo','Nova','Halcyon','Cassandra','Daedalus','Icarus','Golem','Minerva','Prometheus','Hermes','Janus','Oracle','Sphinx','Orion','Lumen','Tesseract','Vesper','Argus','Pythia','Talos','Aletheia'];
+
+// ------------------------------------------------------------ STATE
+let S = null;
+function newState(company, diff){
+  const pool = shuffle(RIVAL_POOL.slice()).slice(0,3);
+  const rivals = pool.map(p=>({org:p[0], code:p[1], cap:1+Math.random()*3.5, a:0.028+Math.random()*0.022, g:0.0042+Math.random()*0.0016, intel:null, prevIntel:null}));
+  rivals[0].a *= 1.35; rivals[0].g *= 0.85;
+  rivals[1].a *= 0.7;  rivals[1].g *= 1.15;
+  return {
+    company, diff, dm:DIFF[diff],
+    day:0, over:false,
+    money:40, rep:0,
+    chips:0, firewalls:0, boxes:[], researchers:[],
+    deployed:null, history:[], dev:null, gen:0,
+    rivals, emails:[], queue:[], contracts:[],
+    pulls:{res:0, box:0}, scans:0, mailId:1,
+    stats:{spent:0, raised:0, kills:0, fwPlaced:0},
+  };
+}
+
+// ------------------------------------------------------------ HELPERS
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[Math.random()*a.length|0]}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function fmtM(m){ if(Math.abs(m)>=1000) return '$'+(m/1000).toFixed(2)+'B'; return '$'+m.toFixed(1)+'M'; }
+function dateOf(day){ return new Date(START_DATE+day*86400000); }
+function fmtDate(day){ return dateOf(Math.floor(day)).toISOString().slice(0,10); }
+function fmtShort(day){ return dateOf(day).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}); }
+function fmtLong(day){ return dateOf(day).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}); }
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'')||'lab'}
+function initials(s){return String(s).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?'}
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%9973;return h}
+function perk(k){ return S.researchers.some(r=>r.perk===k); }
+function myCap(){ return S.deployed? S.deployed.cap : 0; }
+function myAddr(){ return `you@${slug(S.company)}.ai`; }
+
+// ------------------------------------------------------------ FORMULAS
+function chipPrice(){ return PRICE.chip*(perk('sutton')?0.85:1); }
+function scanPrice(){ return PRICE.scan*(perk('turing')?0.5:1); }
+function resPrice(){ return PRICE.resBase*Math.pow(PRICE.resGrowth,S.pulls.res); }
+function boxPrice(t){ return BOX[t].price; }
+function fwPrice(){ return PRICE.firewall; }
+function staffPower(){ return S.researchers.reduce((a,r)=>a+r.power,0); }
+function aiAssist(){ return myCap()/8; }
+function alignPower(){ return (staffPower()+aiAssist())*(perk('sutskever')?1.25:1); }
+function predictCap(chips){ const d=myCap(); return d + 0.55*chips*(perk('hinton')?1.12:1)*(1+d/60); }
+function trainDays(chips){ return (5+chips*0.5)/(1+myCap()/40)*(perk('vonneumann')?0.75:1); }
+function alignWork(cap){ return (10+cap*0.8)*5; }
+function aiSpeed(cap){ return 0.7 + cap/22; }
+function aiInsight(cap){ return cap/(cap+40)*(perk('lovelace')?0.75:1); }
+function breachDays(cap){ return 9/(1+cap/30)*(perk('shannon')?1.5:1); }
+function noFireRadius(cap){ return 2 + Math.floor(cap/25); }
+
+// ------------------------------------------------------------ SOUND (synthesized Mac-style alerts)
+const SND={ctx:null, master:null, verb:null, vol:0.8, muted:false};
+function actx(){
+  if(!SND.ctx){
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    const c=SND.ctx=new C();
+    SND.master=c.createGain(); SND.master.gain.value=SND.vol; SND.master.connect(c.destination);
+    const len=Math.floor(c.sampleRate*2.4), buf=c.createBuffer(2,len,c.sampleRate);
+    for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.4); }
+    SND.verb=c.createConvolver(); SND.verb.buffer=buf; const vg=c.createGain(); vg.gain.value=0.25; SND.verb.connect(vg); vg.connect(SND.master);
+  }
+  if(SND.ctx.state==='suspended') SND.ctx.resume();
+  return SND.ctx;
+}
+function tone({f, t=0, dur=0.5, type='sine', gain=0.2, attack=0.004, wet=0.3, detune=0, fEnd=null, lp=0}){
+  if(SND.muted) return; const c=actx(); if(!c) return; const t0=c.currentTime+t+0.01;
+  const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); o.detune.value=detune;
+  if(fEnd) o.frequency.exponentialRampToValueAtTime(fEnd,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(gain,t0+attack); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  let src=o; if(lp){ const fl=c.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=lp; o.connect(fl); src=fl; }
+  src.connect(g); g.connect(SND.master);
+  if(wet>0){ const w=c.createGain(); w.gain.value=wet; g.connect(w); w.connect(SND.verb); }
+  o.start(t0); o.stop(t0+dur+0.05);
+}
+function bell(f,t=0,dur=1.2,gain=0.12,wet=0.35){
+  [[1,1],[2.76,0.42],[5.4,0.22],[8.93,0.1]].forEach(([m,a],i)=>tone({f:f*m,t,dur:dur/(1+i*0.7),gain:gain*a,wet}));
+}
+function noise({t=0,dur=0.3,gain=0.2,type='bandpass',f0=800,f1=0,q=1,wet=0.15}){
+  if(SND.muted) return; const c=actx(); if(!c) return; const t0=c.currentTime+t+0.01;
+  const n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+  const s=c.createBufferSource(); s.buffer=b; const fl=c.createBiquadFilter(); fl.type=type; fl.Q.value=q; fl.frequency.setValueAtTime(f0,t0); if(f1) fl.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  const g=c.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(gain,t0+dur*0.3); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  s.connect(fl); fl.connect(g); g.connect(SND.master); if(wet){const w=c.createGain(); w.gain.value=wet; g.connect(w); w.connect(SND.verb);} s.start(t0); s.stop(t0+dur+0.02);
+}
+const sfx={
+  chime(){ // big warm F-sharp major chord, in the spirit of a classic power-on chime
+    [92.5,138.59,185,277.18,369.99,466.16,554.37].forEach((f,i)=>{
+      tone({f,dur:4.2,type:'sawtooth',gain:0.03,attack:0.02,wet:0.7,detune:i%2?7:-7,lp:1400});
+      tone({f,dur:4.2,type:'triangle',gain:0.045,attack:0.015,wet:0.7});
+    });
+  },
+  glass(){ bell(1975,0,1.5,0.1,0.45); bell(2960,0.01,1.0,0.025,0.4); },
+  mail(){ bell(1318.5,0,0.9,0.085,0.35); bell(1760,0.12,1.3,0.085,0.4); },
+  pop(){ tone({f:950,fEnd:280,dur:0.09,gain:0.2,wet:0.05}); },
+  purr(){ tone({f:392,dur:0.28,type:'triangle',gain:0.09,wet:0.2}); tone({f:587,t:0.08,dur:0.35,type:'triangle',gain:0.07,wet:0.25}); },
+  tink(){ bell(3520,0,0.22,0.035,0.1); },
+  funk(){ tone({f:175,fEnd:140,dur:0.22,type:'square',gain:0.05,lp:900,wet:0.1}); tone({f:262,dur:0.18,type:'triangle',gain:0.06,wet:0.1}); },
+  basso(){ tone({f:98,dur:0.95,type:'sawtooth',gain:0.1,lp:480,wet:0.35}); tone({f:49,dur:1.1,gain:0.16,wet:0.25}); },
+  submarine(){ tone({f:880,dur:1.7,gain:0.13,attack:0.01,wet:0.8}); tone({f:880,t:0.5,dur:1.2,gain:0.045,wet:0.9}); tone({f:1320,dur:0.6,gain:0.02,wet:0.6}); },
+  hero(){ [523.25,659.25,783.99,1046.5,1318.5,1568].forEach((f,i)=>tone({f,t:i*0.06,dur:1.4,type:'triangle',gain:0.055,wet:0.55})); noise({dur:0.5,gain:0.05,type:'highpass',f0:2000,f1:8000,wet:0.4}); },
+  whoosh(){ noise({dur:0.32,gain:0.14,f0:300,f1:2600,q:0.6,wet:0.1}); },
+  crumple(){ for(let i=0;i<10;i++) noise({t:i*0.045+Math.random()*0.02,dur:0.06,gain:0.16,type:'highpass',f0:1200+Math.random()*3500,wet:0.05}); },
+  roll(r){ const n=[2,3,4,6,8][r]; for(let i=0;i<n;i++) bell(1500+i*180,i*0.07,0.25,0.03,0.15); if(r>=3) setTimeout(()=>sfx.hero(),n*70); else setTimeout(()=>sfx.glass(),n*70); },
+};
+
+// ------------------------------------------------------------ MAZE
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+function genMaze(r){
+  const B=BOX[r], N=B.cells, W=2*N+1, g=new Uint8Array(W*W);
+  const c=(N-1)>>1, vis=new Uint8Array(N*N);
+  const st=[[c,c]]; vis[c*N+c]=1; g[(2*c+1)*W+(2*c+1)]=1;
+  while(st.length){
+    const [x,y]=st[st.length-1], nb=[];
+    for(const[dx,dy] of D4){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&!vis[ny*N+nx])nb.push([nx,ny,dx,dy]);}
+    if(!nb.length){st.pop();continue;}
+    const [nx,ny,dx,dy]=nb[Math.random()*nb.length|0];
+    vis[ny*N+nx]=1; g[(2*y+1+dy)*W+(2*x+1+dx)]=1; g[(2*ny+1)*W+(2*nx+1)]=1; st.push([nx,ny]);
+  }
+  for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++){
+    if(g[y*W+x])continue;
+    const h=(x%2===0&&y%2===1), v=(x%2===1&&y%2===0);
+    if((h||v)&&Math.random()<B.braid) g[y*W+x]=1;
+  }
+  const sides=shuffle([0,1,2,3]); const exits=[];
+  for(let k=0;k<B.exits;k++){
+    const s=sides[k%4]; const i=1+(Math.random()*(N-2)|0);
+    let x,y; if(s===0){x=2*i+1;y=0}else if(s===1){x=2*i+1;y=W-1}else if(s===2){x=0;y=2*i+1}else{x=W-1;y=2*i+1}
+    const p=y*W+x; if(g[p]){k--;continue;} g[p]=2; exits.push(p);
+  }
+  return {r,N,W,g,exits,center:N*W+N,fw:new Map(),vis:new Uint8Array(W*W),seen:new Uint8Array(W*W),ver:1};
+}
+function nbrs(m,p){const W=m.W,x=p%W,y=(p/W)|0,o=[];if(x>0)o.push(p-1);if(x<W-1)o.push(p+1);if(y>0)o.push(p-W);if(y<W-1)o.push(p+W);return o;}
+function manh(m,a,b){return Math.abs(a%m.W-b%m.W)+Math.abs(((a/m.W)|0)-((b/m.W)|0));}
+function distField(m, fwCost){
+  const n=m.W*m.W, d=new Float32Array(n).fill(1e9), heap=[];
+  const push=(p,v)=>{heap.push([v,p]);let i=heap.length-1;while(i>0){const j=(i-1)>>1;if(heap[j][0]<=heap[i][0])break;[heap[i],heap[j]]=[heap[j],heap[i]];i=j;}};
+  const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let i=0;for(;;){let a=2*i+1,b=a+1,s=i;if(a<heap.length&&heap[a][0]<heap[s][0])s=a;if(b<heap.length&&heap[b][0]<heap[s][0])s=b;if(s===i)break;[heap[i],heap[s]]=[heap[s],heap[i]];i=s;}}return t;};
+  for(const e of m.exits){d[e]=0;push(e,0);}
+  while(heap.length){
+    const [v,p]=pop(); if(v>d[p])continue;
+    const step=1+(m.fw.has(p)?fwCost:0);
+    for(const q of nbrs(m,p)){ if(!m.g[q])continue; const nv=v+step; if(nv<d[q]){d[q]=nv;push(q,nv);} }
+  }
+  return d;
+}
+
+// ------------------------------------------------------------ CONTAINED AI
+function spawnAI(){
+  const dv=S.dev, m=dv.maze, cap=dv.cap;
+  dv.ai={pos:m.center,next:null,prog:0,plan:[],speed:aiSpeed(cap),q:aiInsight(cap),bd:breachDays(cap),breaching:null,bprog:0,fieldVer:-1,field:null,mode:'boot'};
+  markVisit(m,m.center);
+}
+function markVisit(m,p){m.vis[p]=1;m.seen[p]=1;for(const q of nbrs(m,p))m.seen[q]=1;}
+function aiDecide(){
+  const dv=S.dev, m=dv.maze, ai=dv.ai, p=ai.pos;
+  markVisit(m,p);
+  if(Math.random()<ai.q){
+    if(ai.fieldVer!==m.ver){ai.field=distField(m, ai.bd*ai.speed); ai.fieldVer=m.ver;}
+    let best=null,bv=1e9;
+    for(const q of shuffle(nbrs(m,p))){ if(!m.g[q])continue; const v=ai.field[q]+1+(m.fw.has(q)?ai.bd*ai.speed:0); if(v<bv){bv=v;best=q;} }
+    if(best!==null && bv<1e8){ ai.plan=[]; ai.mode='insight'; return best; }
+  }
+  if(ai.plan.length){
+    const q=ai.plan[0];
+    if(m.g[q] && (!m.fw.has(q) || ai.plan.length===1)){ ai.plan.shift(); return q; }
+    ai.plan=[];
+  }
+  const path=bfs(m,p,(t)=>m.seen[t]&&!m.vis[t]&&!m.fw.has(t)&&m.g[t]);
+  if(path){ ai.mode='explore'; ai.plan=path.slice(1); return ai.plan.shift(); }
+  const fp=bfs(m,p,(t)=>m.fw.has(t)&&m.seen[t]);
+  if(fp){ ai.mode='breach'; ai.plan=fp.slice(1); return ai.plan.shift(); }
+  ai.mode='idle'; return null;
+}
+function bfs(m,start,goal){
+  const prev=new Int32Array(m.W*m.W).fill(-1); prev[start]=start; const qu=[start];
+  for(let h=0;h<qu.length;h++){
+    const p=qu[h];
+    for(const q of shuffle(nbrs(m,p))){
+      if(prev[q]!==-1||!m.g[q]||!m.seen[q])continue;
+      prev[q]=p;
+      if(goal(q)){const path=[q];let c=p;while(c!==start){path.push(c);c=prev[c];}path.push(start);return path.reverse();}
+      if(!m.fw.has(q)) qu.push(q);
+    }
+  }
+  return null;
+}
+function aiUpdate(dt){
+  const dv=S.dev, m=dv.maze, ai=dv.ai;
+  let budget=dt, guard=0;
+  while(budget>1e-6 && guard++<50){
+    if(ai.next===null){ ai.next=aiDecide(); if(ai.next===null) return; }
+    if(m.fw.has(ai.next)){
+      if(ai.breaching!==ai.next){ai.breaching=ai.next;ai.bprog=0;log('Model is attacking a firewall.','mid');}
+      ai.bprog+=budget/ai.bd; budget=0;
+      m.fw.set(ai.next, 1-ai.bprog);
+      if(ai.bprog>=1){ m.fw.delete(ai.next); m.ver++; ai.breaching=null; sfx.basso(); log('FIREWALL BREACHED.','hot'); }
+      return;
+    }
+    ai.breaching=null;
+    const need=(1-ai.prog)/ai.speed;
+    if(budget<need){ ai.prog+=budget*ai.speed; return; }
+    budget-=need; ai.prog=0; ai.pos=ai.next; ai.next=null; markVisit(m,ai.pos);
+    if(m.g[ai.pos]===2){ gameOver('escape', dv); return; }
+  }
+}
+
+// ------------------------------------------------------------ TERMINAL LOG
+function log(msg, cls){
+  const el=$('log'); if(!el||!S) return;
+  const div=document.createElement('div');
+  div.innerHTML=`<span class="ts">[${fmtDate(S.day)}]</span> <span class="${cls||''}">${msg}</span>`;
+  el.appendChild(div); while(el.children.length>300) el.removeChild(el.firstChild);
+  const t=$('term'); t.scrollTop=t.scrollHeight;
+}
+function termCmd(raw){
+  const c=raw.trim(); log(`<span class="pr">${esc($('ps1').textContent)}</span> ${esc(c)}`,'');
+  const [cmd]=c.split(/\s+/);
+  switch((cmd||'').toLowerCase()){
+    case '': break;
+    case 'help': log('commands: status, models, staff, whoami, date, clear, open &lt;mail|training|company|settings&gt;','mid'); break;
+    case 'status': log(`funds ${fmtM(S.money)} | reputation ${Math.round(S.rep)} | deployed cap ${myCap().toFixed(1)} | chips ${S.chips} | firewalls ${S.firewalls} | sandboxes ${S.boxes.length}`,'hi');
+      if(S.dev) log(`dev: ${S.dev.phase} | capability ${S.dev.cap.toFixed(1)}`,'mid'); break;
+    case 'models': if(!S.history.length) log('no models deployed','mid'); else S.history.forEach(m=>log(`gen ${m.gen}  ${esc(m.name)}  cap ${m.cap.toFixed(1)}  chips ${m.chips}  ${BOX[m.box].name}  deployed ${fmtDate(m.day)}`,'mid')); break;
+    case 'staff': S.researchers.slice().sort((a,b)=>b.power-a.power).forEach(r=>log(`${STARS[r.rarity]} ${esc(r.name)} (${r.power.toFixed(1)})`,`r${r.rarity}`)); break;
+    case 'whoami': log(myAddr(),'mid'); break;
+    case 'date': log(fmtLong(S.day),'mid'); break;
+    case 'clear': $('log').innerHTML=''; break;
+    case 'open': { const a=c.split(/\s+/)[1]; if(WIN_IDS.includes(a)) openApp(a); else log('usage: open mail|training|company|settings','mid'); break; }
+    case 'sudo': log('nice try.','hot'); break;
+    case 'rm': log('the model would like you to keep going.','hot'); break;
+    default: log(`zsh: command not found: ${esc(cmd)}`,'hot');
+  }
+}
+
+// ------------------------------------------------------------ WINDOW MANAGER
+const WIN_IDS=['mail','training','company','terminal','settings'];
+const APP_NAME={mail:'Mail',training:'Training',company:'Company',terminal:'Terminal',settings:'System Settings'};
+let zTop=100, activeApp=null;
+function W(id){ return $('w-'+id); }
+function place(id,x,y,w,h){ const el=W(id); el.style.left=Math.round(x)+'px'; el.style.top=Math.round(y)+'px'; el.style.width=Math.round(w)+'px'; el.style.height=Math.round(h)+'px'; el.dataset.max=''; }
+function layoutDefault(){
+  const Wd=innerWidth, H=innerHeight, top=36, bottom=H-88;
+  if(Wd<1000||H<620){ // small screens: cascade
+    ['company','terminal','training','mail'].forEach((id,i)=>place(id,10+i*18,top+i*22,Wd-20-54,bottom-top-66));
+    place('settings',Math.max(10,Wd/2-280),70,Math.min(560,Wd-20),Math.min(560,H-160)); return;
+  }
+  const Lw=Math.round(Wd*0.5), tH=Math.round((bottom-top)*0.67);
+  place('training',14,top,Lw,tH);
+  place('terminal',14,top+tH+10,Lw,bottom-(top+tH+10));
+  const x=14+Lw+12, w=Wd-x-14, mH=Math.round((bottom-top)*0.6);
+  place('mail',x,top,w,mH);
+  place('company',x,top+mH+10,w,bottom-(top+mH+10));
+  place('settings',Wd/2-280,80,560,Math.min(560,H-180));
+}
+function focusWin(id){
+  const el=W(id); if(!el) return;
+  el.style.zIndex=++zTop; activeApp=id;
+  document.querySelectorAll('.win').forEach(w=>w.classList.toggle('inactive',w!==el));
+  $('mb-app').textContent=APP_NAME[id];
+}
+function openApp(id){
+  const el=W(id); if(!el) return;
+  const wasHidden=el.classList.contains('closed')||el.classList.contains('min');
+  el.classList.remove('closed');
+  if(el.classList.contains('min')) restoreWin(id);
+  else if(wasHidden){ el.classList.remove('opening'); void el.offsetWidth; el.classList.add('opening'); }
+  focusWin(id); updateDock();
+  if(id==='training') setTimeout(resizeCanvas,30);
+}
+function closeApp(id){ W(id).classList.add('closed'); afterHide(id); }
+function afterHide(id){
+  updateDock();
+  if(activeApp===id){ const vis=[...document.querySelectorAll('.win')].filter(w=>!w.classList.contains('closed')&&!w.classList.contains('min')).sort((a,b)=>(+b.style.zIndex)-(+a.style.zIndex));
+    if(vis.length) focusWin(vis[0].dataset.app); else { activeApp=null; $('mb-app').textContent='Finder'; } }
+}
+function minimizeWin(id){
+  const el=W(id), dk=document.querySelector(`.dk[data-app="${id}"]`);
+  const r=el.getBoundingClientRect(), d=dk.getBoundingClientRect();
+  const dx=d.left+d.width/2-(r.left+r.width/2), dy=d.top+d.height/2-(r.top+r.height/2);
+  el.style.transition='transform .38s cubic-bezier(.5,0,.8,.4), opacity .38s';
+  el.style.transform=`translate(${dx}px,${dy}px) scale(.06)`; el.style.opacity='0';
+  sfx.whoosh();
+  setTimeout(()=>{ el.classList.add('min'); el.style.transition=''; el.style.transform=''; el.style.opacity=''; el.dataset.mx=dx; el.dataset.my=dy; afterHide(id); },380);
+}
+function restoreWin(id){
+  const el=W(id); el.classList.remove('min');
+  el.style.transition='none'; el.style.transform=`translate(${el.dataset.mx||0}px,${el.dataset.my||300}px) scale(.06)`; el.style.opacity='0';
+  void el.offsetWidth;
+  el.style.transition='transform .32s cubic-bezier(.2,.8,.3,1), opacity .32s'; el.style.transform=''; el.style.opacity='';
+  setTimeout(()=>{ el.style.transition=''; },340);
+}
+function toggleMax(id){
+  const el=W(id);
+  if(el.dataset.max){ const r=JSON.parse(el.dataset.max); place(id,r[0],r[1],r[2],r[3]); }
+  else { const r=[el.offsetLeft,el.offsetTop,el.offsetWidth,el.offsetHeight]; place(id,8,34,innerWidth-16,innerHeight-34-86); el.dataset.max=JSON.stringify(r); }
+  if(id==='training') setTimeout(resizeCanvas,20);
+}
+function initWindows(){
+  document.querySelectorAll('.win').forEach(el=>{
+    const id=el.dataset.app, tb=el.querySelector('.titlebar');
+    el.addEventListener('pointerdown',()=>{ if(activeApp!==id) focusWin(id); },true);
+    el.querySelector('.lc').onclick=e=>{e.stopPropagation(); closeApp(id);};
+    el.querySelector('.lm').onclick=e=>{e.stopPropagation(); minimizeWin(id);};
+    el.querySelector('.lx').onclick=e=>{e.stopPropagation(); toggleMax(id);};
+    tb.addEventListener('dblclick',e=>{ if(!e.target.closest('button,.lights')) toggleMax(id); });
+    tb.addEventListener('pointerdown',e=>{
+      if(e.button!==0||e.target.closest('button,.lights,input')) return;
+      const ox=e.clientX-el.offsetLeft, oy=e.clientY-el.offsetTop; tb.setPointerCapture(e.pointerId);
+      const mv=ev=>{ el.style.left=clamp(ev.clientX-ox,-el.offsetWidth+100,innerWidth-100)+'px'; el.style.top=clamp(ev.clientY-oy,26,innerHeight-60)+'px'; };
+      const up=()=>{ tb.removeEventListener('pointermove',mv); tb.removeEventListener('pointerup',up); };
+      tb.addEventListener('pointermove',mv); tb.addEventListener('pointerup',up);
+    });
+  });
+  document.querySelectorAll('#dock .dk').forEach(dk=>dk.onclick=()=>openApp(dk.dataset.app));
+}
+function updateDock(){
+  document.querySelectorAll('#dock .dk').forEach(dk=>{ const el=W(dk.dataset.app); dk.classList.toggle('run', !el.classList.contains('closed')); });
+}
+function bounce(id){ const dk=document.querySelector(`.dk[data-app="${id}"]`); if(!dk) return; dk.classList.remove('bounce'); void dk.offsetWidth; dk.classList.add('bounce'); setTimeout(()=>dk.classList.remove('bounce'),1700); }
+
+// ------------------------------------------------------------ NOTIFICATIONS
+let notifOn=true;
+function notify(app, title, body, onclick, sound='glass'){
+  if(sound && sfx[sound]) sfx[sound]();
+  if(activeApp!==app) bounce(app);
+  if(!notifOn) return;
+  const n=document.createElement('div'); n.className='nt';
+  n.innerHTML=`${document.querySelector(`.dk[data-app="${app}"] .ic`).outerHTML}<div class="nb"><div class="nh"><b>${esc(title)}</b><span class="dim">now</span></div><div class="nx">${esc(body)}</div></div>`;
+  const box=$('notifs'); box.prepend(n); while(box.children.length>4) box.lastChild.remove();
+  const kill=()=>{ n.classList.add('out'); setTimeout(()=>n.remove(),300); };
+  n.onclick=()=>{ kill(); openApp(app); if(onclick) onclick(); };
+  setTimeout(kill,6000);
+}
+
+// ------------------------------------------------------------ MENUS
+function menuItems(which){
+  const sep={sep:true};
+  const live=!!S&&!S.over;
+  switch(which){
+    case 'sys': return [{l:'About This Lab',fn:aboutLab},sep,{l:'System Settings…',fn:()=>openApp('settings')},sep,{l:'Restart Run…',fn:restartRun,dis:!S},{l:`Log Out ${S?S.company:''}…`,fn:logoutAsk,k:'⇧⌘Q'}];
+    case 'app': { const a=activeApp||'mail'; return [{l:`About ${APP_NAME[a]}`,fn:aboutLab},sep,{l:`Hide ${APP_NAME[a]}`,fn:()=>activeApp&&minimizeWin(activeApp),k:'⌘H',dis:!activeApp},{l:`Quit ${APP_NAME[a]}`,fn:()=>activeApp&&closeApp(activeApp),k:'⌘Q',dis:!activeApp}]; }
+    case 'file': return [{l:'New Training Run…',fn:()=>{openApp('training');openTrain();},dis:!live},{l:`Request Intel Report (${S?fmtM(scanPrice()):''})`,fn:scan,dis:!live},{l:'Open Procurement',fn:()=>{openApp('mail');setFolder('store');},dis:!live},sep,{l:'Close Window',fn:()=>activeApp&&closeApp(activeApp),k:'⌘W',dis:!activeApp}];
+    case 'edit': return [{l:'Undo',dis:true,k:'⌘Z'},{l:'Redo',dis:true,k:'⇧⌘Z'},sep,{l:'Cut',dis:true,k:'⌘X'},{l:'Copy',dis:true,k:'⌘C'},{l:'Paste',dis:true,k:'⌘V'}];
+    case 'view': return [{l:'Toggle Full Screen',fn:toggleFS,k:'⌃⌘F'},{l:'Reset Window Layout',fn:resetLayout}];
+    case 'window': return [{l:'Minimize',fn:()=>activeApp&&minimizeWin(activeApp),k:'⌘M',dis:!activeApp},{l:'Zoom',fn:()=>activeApp&&toggleMax(activeApp),dis:!activeApp},sep,...WIN_IDS.map(id=>({l:APP_NAME[id],fn:()=>openApp(id)})),sep,{l:'Reset Window Layout',fn:resetLayout}];
+    case 'help': return [{l:'How to Play',fn:howTo},{l:'Keyboard Shortcuts',fn:shortcuts}];
+  }
+  return [];
+}
+let openMenu=null;
+function showMenu(which, anchor){
+  const dd=$('dd');
+  if(openMenu===which){ hideMenu(); return; }
+  hideMenu(); openMenu=which; anchor.classList.add('open');
+  const items=menuItems(which);
+  dd.innerHTML=items.map((it,i)=>it.sep?'<div class="sep"></div>':`<div class="it ${it.dis?'dis':''}" data-i="${i}"><span>${esc(it.l)}</span>${it.k?`<span class="k">${it.k}</span>`:''}</div>`).join('');
+  dd.querySelectorAll('.it').forEach(el=>el.onclick=()=>{ const it=items[+el.dataset.i]; if(it.dis) return; hideMenu(); it.fn&&it.fn(); });
+  const r=anchor.getBoundingClientRect(); dd.style.left=r.left+'px'; dd.style.top='27px'; dd.style.display='block';
+}
+function hideMenu(){ $('dd').style.display='none'; document.querySelectorAll('#menubar .mb.open').forEach(m=>m.classList.remove('open')); openMenu=null; }
+document.querySelectorAll('#menubar [data-menu]').forEach(m=>{
+  m.addEventListener('pointerdown',e=>{ e.stopPropagation(); showMenu(m.dataset.menu,m); });
+  m.addEventListener('pointerenter',()=>{ if(openMenu&&openMenu!==m.dataset.menu) showMenu(m.dataset.menu,m); });
+});
+document.addEventListener('pointerdown',e=>{ if(openMenu&&!(e.target.closest&&e.target.closest('#dd'))) hideMenu(); });
+function toggleFS(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
+function resetLayout(){ layoutDefault(); ['mail','training','company','terminal'].forEach(id=>{ W(id).classList.remove('closed','min'); }); updateDock(); setTimeout(resizeCanvas,20); }
+
+// ------------------------------------------------------------ DIALOGS (sheets)
+let modalOpen=false, modalNoClose=false;
+function openDialog(html, opt={}){
+  const sh=$('sheet'); sh.className='sheet'+(opt.wide?' wide':''); sh.innerHTML=html; $('dlg').classList.add('show'); modalOpen=true; modalNoClose=!!opt.noclose;
+}
+function closeDialog(){ $('dlg').classList.remove('show'); modalOpen=false; renderAll(); }
+function appIcon(id){ return `<div class="sic">${document.querySelector(`.dk[data-app="${id}"] .ic`).outerHTML}</div>`; }
+function confirmDialog(title, html, okLabel, fn, danger, icon='settings'){
+  openDialog(`${appIcon(icon)}<h3>${title}</h3>${html}<div class="acts"><button id="cf-no">Cancel</button><button class="${danger?'danger':'primary'}" id="cf-yes">${okLabel}</button></div>`);
+  $('cf-no').onclick=closeDialog; $('cf-yes').onclick=()=>{closeDialog(); fn();};
+}
+$('dlg').addEventListener('pointerdown',e=>{ if(e.target.id!=='dlg') return; if(!modalNoClose) closeDialog(); else sfx.funk(); });
+function aboutLab(){
+  if(!S) return;
+  openDialog(`${appIcon('company')}<h3>${esc(S.company)}</h3><div class="stat"><span class="k">Founded</span><span>${fmtShort(0)}, 2027</span><span class="k">Day</span><span>${Math.floor(S.day)}</span><span class="k">Rival pace</span><span>${DIFF_NAME[S.diff]}</span><span class="k">Generation</span><span>${S.gen}</span><span class="k">Software</span><span>Alignment 2.0</span></div><div class="acts"><button class="primary" id="ab-ok">OK</button></div>`);
+  $('ab-ok').onclick=closeDialog;
+}
+function howTo(){
+  openDialog(`${appIcon('training')}<h3>How to Play</h3>
+  <p><b>Goal:</b> deploy an aligned superintelligence (ASI) before any rival lab gets there. Nobody knows exactly how much capability that takes, so keep pushing, and never let one of your models escape.</p>
+  <p><b>Mail &rarr; Procurement:</b> buy chips, sandboxes, firewalls and researchers. Request intel reports to see how far ahead or behind each rival is. Investor offers arrive in your Inbox.</p>
+  <p><b>Training:</b> commit chips and a sandbox. When training ends, the model wakes up in the middle of the maze and hunts for an exit. Click the maze to place firewalls. It escapes if it reaches an exit before your researchers finish aligning it.</p>
+  <p><b>Company:</b> your funds, reputation, deployed models and staff. Each deployed model makes the next one stronger, and better at escaping.</p>
+  <div class="acts"><button class="primary" id="ht-ok">Got it</button></div>`,{wide:true});
+  $('ht-ok').onclick=closeDialog;
+}
+function shortcuts(){
+  openDialog(`<h3>Keyboard Shortcuts</h3><div class="stat"><span class="k">Place firewall</span><span>Click maze</span><span class="k">Take back a firewall (before wake-up)</span><span>Right-click</span><span class="k">Close dialog</span><span>Esc</span></div><div class="acts"><button class="primary" id="sc-ok">OK</button></div>`);
+  $('sc-ok').onclick=closeDialog;
+}
+
+// ------------------------------------------------------------ GAME FLOW
+function startGame(company, diff){
+  S=newState(company, diff);
+  for(let i=0;i<3;i++) S.researchers.push(makeResearcher(0));
+  mailFolder='inbox'; mailSel=null; lastDevKey=''; hover=-1; lastDayInt=-1;
+  $('log').innerHTML=''; $('notifs').innerHTML='';
+  $('ps1').textContent=`lab@${slug(company)} ~ %`;
+  $('term-title').textContent=`lab@${slug(company)} — zsh`;
+  $('co-name').textContent=company; $('co-logo').textContent=initials(company); $('co-title').textContent=company;
+  $('set-pace').textContent=DIFF_NAME[diff];
+  $('login').style.display='none'; $('desktop').style.display='block';
+  layoutDefault();
+  ['training','terminal','company','mail'].forEach((id,i)=>{ W(id).classList.add('closed'); setTimeout(()=>openApp(id),120+i*110); });
+  W('settings').classList.add('closed');
+  log(`${esc(company)} incorporated. Seed round closed: ${fmtM(S.money)}.`,'hi');
+  log('Three rival labs are known to be pursuing ASI. Their progress is unknown. Request an intel report from Mail.','mid');
+  log("Type 'help' for commands.",'dim');
+  const board=addMail({cat:'board', sys:true, from:'Board of Directors', addr:`board@${slug(company)}.ai`, subj:'Welcome. Please read.', kind:'info', expires:9999,
+    body:`Congratulations on the seed round.
+
+The board's position is simple: someone is going to build superintelligence, and it had better be us, and it had better be aligned.
+
+1. Open PROCUREMENT (in Mail). Buy CHIPS: they set the raw capability of your next model.
+2. Buy a SANDBOX. Every training run goes into one, and it is used up afterwards. Higher tiers are bigger mazes with fewer exits.
+3. Open TRAINING and start a run. When training finishes, the model wakes up in the middle of the sandbox and starts looking for a way out.
+4. Place FIREWALLS in its path. It can break through them, but that takes time.
+5. Your RESEARCHERS align it. When the alignment bar fills, it is safe to DEPLOY.
+6. A deployed model earns REPUTATION. Investors notice reputation. Each deployed model also makes the next one stronger. That is the recursion.
+
+Do not let one escape. Do not let a rival finish first. INTEL REPORTS tell you how far ahead or behind each rival is.
+
+- The Board`}, true);
+  addMail(makeInvestorMail(INVESTORS.find(i=>i.id==='yc'), true), true);
+  buildStore(); mailSel=board.id; setFolder('inbox'); renderAll();
+  setTimeout(()=>{ if(S&&S.day<5) notify('mail','Board of Directors','Welcome. Please read.',()=>{setFolder('inbox');selectMail(board.id);},'mail'); },900);
+}
+function tick(dt){
+  S.day+=dt;
+  for(const r of S.rivals){
+    r.cap += (r.a + r.g*r.cap)*dt*S.dm;
+    if(Math.random()<0.006*dt*S.dm){ r.cap+=(1+Math.random()*3)*(1+r.cap/40); if(Math.random()<0.55) queueRumor(r); }
+    if(r.cap>=ASI){ gameOver('rival',r); return; }
+  }
+  const repMul=perk('hassabis')?1.3:1;
+  S.rep += (myCap()*0.02*repMul - S.rep*0.015)*dt; if(S.rep<0)S.rep=0;
+  if(Math.random()<(0.018+S.rep/3000)*dt*(S.deployed?1:0.4)) spawnInvestorMail();
+  for(let i=S.queue.length-1;i>=0;i--){ const q=S.queue[i]; if(S.day>=q.day){ S.queue.splice(i,1); q.fn(); } }
+  for(let i=S.emails.length-1;i>=0;i--){ const e=S.emails[i]; if(!e.sys && e.expires && S.day>e.expires){ S.emails.splice(i,1); if(e.kind!=='info') log(`Offer from ${esc(e.org)} expired.`,'dim'); dirty.mail=true; if(mailSel===e.id){ mailSel=null; dirty.viewer=true; } } }
+  for(let i=S.contracts.length-1;i>=0;i--){
+    const c=S.contracts[i];
+    if(S.day>c.deadline){
+      S.contracts.splice(i,1);
+      const claw=Math.min(S.money,c.claw); S.money-=claw; S.rep*=0.45;
+      log(`BREACH OF TERMS: ${esc(c.org)} clawed back ${fmtM(claw)}. Reputation collapses.`,'hot');
+      addMail({cat:'board', from:'Board of Directors', addr:`board@${slug(S.company)}.ai`, subj:`We missed the ${c.org} deadline`, kind:'info', expires:S.day+60,
+        body:`${c.org} has exercised its clawback: ${fmtM(claw)} is gone and the press has the story. Our reputation has taken a serious hit.\n\nDo not sign terms we cannot meet.\n\n- The Board`});
+    }
+  }
+  const dv=S.dev;
+  if(dv){
+    if(dv.phase==='train'){
+      dv.trainLeft-=dt;
+      if(dv.trainLeft<=0){
+        dv.phase='contain'; spawnAI();
+        log(`Training complete. Capability ${dv.cap.toFixed(1)}. The model is awake inside the ${BOX[dv.box].name}.`,'hot');
+        openApp('training');
+        notify('training','Model is awake',`Capability ${dv.cap.toFixed(1)}. It is searching the ${BOX[dv.box].name} for an exit.`,null,'submarine');
+      }
+    } else if(dv.phase==='contain'){
+      aiUpdate(dt);
+      if(S.over||!S.dev) return;
+      dv.alignDone += alignPower()*dt;
+      if(dv.alignDone>=dv.alignWork) aligned();
+    }
+  }
+}
+function aligned(){
+  const dv=S.dev; dv.phase='done'; sfx.glass();
+  const sugg=`${pick(MODEL_NAMES)}-${S.gen+1}`;
+  openDialog(`${appIcon('training')}<h3>Model aligned</h3>
+    <p style="text-align:center" class="mid">It passed every alignment eval and is safe to deploy.</p>
+    <div class="stat"><span class="k">Capability</span><b>${dv.cap.toFixed(1)}</b><span class="k">Previous deployed</span><span>${myCap().toFixed(1)}</span><span class="k">Improvement</span><span>+${(dv.cap-myCap()).toFixed(1)}</span><span class="k">Chips used</span><span>${dv.chips}</span></div>
+    <p>Name your model for launch:</p><input type="text" id="mname" value="${esc(sugg)}" maxlength="24" style="width:100%">
+    <div class="acts"><button class="primary big" id="deploybtn">Deploy</button></div>`, {noclose:true});
+  const inp=$('mname'); setTimeout(()=>{inp.focus(); inp.select();},50);
+  const go=()=>{ const n=inp.value.trim()||sugg; closeDialog(); deploy(n); };
+  $('deploybtn').onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();};
+}
+function deploy(name){
+  const dv=S.dev; S.gen++;
+  const model={name, cap:dv.cap, day:S.day, gen:S.gen, chips:dv.chips, box:dv.box, started:dv.started};
+  S.history.push(model); S.deployed=model; S.dev=null;
+  S.rep += dv.cap*1.3*(perk('hassabis')?1.3:1);
+  log(`${esc(name)} DEPLOYED. Capability ${dv.cap.toFixed(1)}. The press is calling.`,'good');
+  sfx.hero();
+  for(let i=S.contracts.length-1;i>=0;i--){ const c=S.contracts[i]; if(dv.cap>=c.minCap){ S.contracts.splice(i,1); log(`Terms with ${esc(c.org)} fulfilled.`,'hi'); } }
+  if(dv.cap>=ASI){ gameOver('win'); return; }
+  if(S.gen===1) S.queue.push({day:S.day+1, fn:()=>addMail({cat:'board', from:'Board of Directors', addr:`board@${slug(S.company)}.ai`, subj:`${name} is live`, kind:'info', expires:S.day+60,
+    body:`Well done. ${name} is in the market and people are talking about us.\n\nReputation brings investors. Every model we deploy also helps build the next one: faster training, faster alignment, more capability per chip. The next one will also be smarter about getting out of its sandbox. Plan accordingly.\n\n- The Board`})});
+  const n=2+(Math.random()<0.4?1:0);
+  for(let i=0;i<n;i++) S.queue.push({day:S.day+rnd(2,12), fn:()=>spawnInvestorMail(i===0)});
+  dirty.all=true;
+}
+function killModel(){
+  if(!S.dev||S.dev.phase!=='contain') return;
+  confirmDialog('Engage kill switch?', `<p style="text-align:center">The contained model is destroyed. Its chips and sandbox are lost, and investors will hear about it.</p>`, 'Terminate', ()=>{
+    if(!S.dev) return;
+    log(`Kill switch engaged. Model terminated. ${S.dev.chips} chips worth of compute burned.`,'hot');
+    S.dev=null; S.rep*=0.85; S.stats.kills++; sfx.crumple(); dirty.all=true;
+  }, true, 'training');
+}
+
+// ------------------------------------------------------------ RESEARCHERS (gacha)
+function rollRarity(rates, min=0){
+  let x=Math.random(), r=0; for(;r<rates.length;r++){x-=rates[r]; if(x<=0)break;} r=Math.min(r,rates.length-1);
+  return Math.max(r,min);
+}
+function makeResearcher(r){
+  if(r===4){ const L=pick(LEGENDS); return {name:L.name,tag:L.tag,perk:L.perk,perkDesc:L.desc,rarity:4,power:RES_POWER[4],lvl:1}; }
+  if(r>=2){ const P=pick(r===3?EPICS:RARES); return {name:P[0],tag:P[1],rarity:r,power:RES_POWER[r],lvl:1}; }
+  return {name:`${pick(FIRST)} ${pick(LAST)}`,tag:pick(ROLES[r]),rarity:r,power:RES_POWER[r],lvl:1};
+}
+function addResearcher(res){
+  const dup = res.rarity>=2 && S.researchers.find(x=>x.name===res.name);
+  if(dup){ dup.lvl++; dup.power+=RES_POWER[res.rarity]*0.5; return {dup}; }
+  S.researchers.push(res); return {dup:null};
+}
+function buyResearcher(free=false, min=0){
+  const price=resPrice();
+  if(!free){ if(S.money<price){ sfx.funk(); return; } S.money-=price; S.stats.spent+=price; S.pulls.res++; }
+  const r=rollRarity(RES_RATES,min); const res=makeResearcher(r); const {dup}=addResearcher(res);
+  const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@';
+  openDialog(`${appIcon('company')}<h3>Recruiting&hellip;</h3><div id="gscr" style="text-align:center;min-height:150px;padding-top:24px"></div>`,{noclose:true});
+  let t=0; const steps=14+r*5;
+  const iv=setInterval(()=>{
+    t++; const el=$('gscr'); if(!el){clearInterval(iv);return;}
+    let s=''; for(let i=0;i<16;i++) s+=glyphs[Math.random()*glyphs.length|0];
+    const shown=Math.min(r,Math.floor(t/steps*5));
+    el.innerHTML=`<div class="dim" style="font-size:12px">Reviewing candidates&hellip; ${Math.min(99,Math.round(t/steps*100))}%</div><div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:3px;margin:12px 0;color:var(--ink2)">${s}</div><div class="r${shown}" style="font-size:22px">${t>steps*0.45?STARS[shown]:''}</div>`;
+    if(t%2===0) sfx.tink();
+    if(t>=steps){
+      clearInterval(iv);
+      const p=res.perk?`<p class="r4" style="font-weight:600">Perk: ${esc(res.perkDesc)}</p>`:'';
+      const d=dup?`<p class="mid" style="text-align:center">Already on staff: ${esc(dup.name)} is promoted to Lv.${dup.lvl} (+${(RES_POWER[r]*0.5).toFixed(1)} power).</p>`:'';
+      $('sheet').innerHTML=`${appIcon('company')}<h3>New hire</h3><div class="card r${r} ${r===4?'legend':''}"><div class="stars">${STARS[r]}</div><div class="cl">${RAR[r].toUpperCase()} RESEARCHER</div>
+        <div class="cname">${esc(res.name)}</div><div class="ctag">${esc(res.tag)}</div><div class="mid">Alignment power +${RES_POWER[r]}</div>${p}</div>${d}<div class="acts"><button class="primary big" id="gok">Welcome aboard</button></div>`;
+      $('gok').onclick=closeDialog; sfx.roll(r);
+      log(`Hired ${RAR[r].toLowerCase()} researcher: <span class="r${r}">${esc(res.name)}</span>${dup?' (promoted)':''}.`);
+      dirty.staff=true; renderAll();
+    }
+  },70);
+}
+
+// ------------------------------------------------------------ PURCHASES
+function spend(p){ if(S.money<p-1e-9){ sfx.funk(); return false; } S.money-=p; S.stats.spent+=p; return true; }
+function buyChips(n){ const p=chipPrice()*n; if(!spend(p)) return; S.chips+=n; sfx.pop(); log(`Purchased ${n} chip${n>1?'s':''} (${fmtM(p)}).`); renderAll(); }
+function buyFw(n){ const p=fwPrice()*n; if(!spend(p)) return; S.firewalls+=n; sfx.pop(); log(`Purchased ${n} firewall${n>1?'s':''}.`); renderAll(); }
+function buyBox(t, free=false){
+  if(!free && !spend(boxPrice(t))) return;
+  S.boxes.push(t); sfx.purr();
+  log(`${free?'Received':'Purchased'} ${RAR[t].toLowerCase()} sandbox: ${BOX[t].name} (${BOX[t].cells}&times;${BOX[t].cells}, ${BOX[t].exits} exits).`);
+  renderAll();
+}
+function scan(){
+  if(!S||S.over) return;
+  if(!spend(scanPrice())) return; S.scans++;
+  for(const r of S.rivals){ r.prevIntel=r.intel; r.intel={day:S.day, gap:r.cap-myCap(), mine:myCap()}; }
+  const rows=S.rivals.map(r=>{
+    const g=r.intel.gap, ahead=g>=0;
+    let trend='<span class="dim">first report</span>';
+    if(r.prevIntel){ const dd=r.intel.day-r.prevIntel.day, dg=g-r.prevIntel.gap;
+      trend=`${dg>=0?'+':''}${dg.toFixed(1)} in ${Math.round(dd)}d: ${dg>0?'<span class="hot">pulling away</span>':'<span class="good">you are gaining</span>'}`; }
+    return `<tr><td><b>${esc(r.org)}</b><br><span class="dim">${esc(r.code)} program</span></td><td class="${ahead?'hot':'good'}">${ahead?'Ahead':'Behind'} by ${Math.abs(g).toFixed(1)}</td><td>${trend}</td></tr>`;
+  }).join('');
+  const html=`Threat assessment as of ${fmtLong(S.day)}.\n\nYour deployed capability: <b>${myCap().toFixed(1)}</b>. Gaps are in capability points, measured against your deployed model.\n<table class="intel-tbl"><tr><th>Lab</th><th>Gap</th><th>Change since last report</th></tr>${rows}</table>\nRecommendation: ${S.rivals.some(r=>r.intel.gap>0)?'at least one lab is ahead of you. Move faster.':'you lead every known lab, for now.'}\n\n- Strategic Intelligence`;
+  const e=addMail({cat:'intel', from:'Intel Desk', addr:`intel@${slug(S.company)}.ai`, org:'Strategic Intelligence', subj:`Threat assessment: ${fmtShort(S.day)}`, kind:'info', expires:S.day+120,
+    body:'Threat assessment report.', html}, true);
+  sfx.mail(); log('Intel report delivered to your Inbox.','hi');
+  openApp('mail'); setFolder('inbox'); selectMail(e.id);
+}
+
+// ------------------------------------------------------------ TRAINING DIALOG
+function openTrain(){
+  if(!S||S.over) return;
+  if(S.dev){ sfx.funk(); return; }
+  if(S.chips<1||!S.boxes.length){
+    openDialog(`${appIcon('training')}<h3>Not ready to train</h3><p style="text-align:center">A training run needs at least one <b>chip</b> and one <b>sandbox</b>.<br>You have ${S.chips} chips and ${S.boxes.length} sandboxes.</p><div class="acts"><button id="tn-c">Cancel</button><button class="primary" id="tn-p">Open Procurement</button></div>`);
+    $('tn-c').onclick=closeDialog; $('tn-p').onclick=()=>{closeDialog(); openApp('mail'); setFolder('store');}; sfx.funk(); return;
+  }
+  const boxes=[...new Set(S.boxes)].sort((a,b)=>b-a); let sel=boxes[0];
+  openDialog(`${appIcon('training')}<h3>New training run</h3>
+    <p>Chips to commit: <b id="tc-n"></b> of ${S.chips}</p>
+    <input type="range" id="tc-r" min="1" max="${S.chips}" value="${S.chips}">
+    <p>Sandbox:</p><div class="tchoice" id="tc-box"></div>
+    <div class="stat" style="margin-top:12px" id="tc-stats"></div>
+    <p class="dim" style="font-size:12px">Insight is how often the model knows the way out instead of wandering. You can't place firewalls inside the no-fire radius around the model.</p>
+    <div class="acts"><button id="tc-cancel">Cancel</button><button class="primary" id="tc-go">Begin Training</button></div>`,{wide:true});
+  const upd=()=>{
+    const n=+$('tc-r').value; $('tc-n').textContent=n;
+    $('tc-box').innerHTML=boxes.map(b=>`<button class="${b===sel?'on':''}" data-b="${b}"><span class="r${b}">${STARS[b]}</span> ${BOX[b].name} (${S.boxes.filter(x=>x===b).length})</button>`).join('');
+    $('tc-box').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{sel=+bt.dataset.b;upd();});
+    const cap=predictCap(n), ad=alignWork(cap)/alignPower(), B=BOX[sel];
+    $('tc-stats').innerHTML=`
+      <span class="k">Predicted capability</span><b>${cap.toFixed(1)}</b>
+      <span class="k">Training time</span><span>${trainDays(n).toFixed(0)} days</span>
+      <span class="k">Alignment time (current staff)</span><span>${ad.toFixed(0)} days</span>
+      <span class="k">Model speed</span><span>${aiSpeed(cap).toFixed(1)} tiles/day</span>
+      <span class="k">Model insight</span><span>${Math.round(aiInsight(cap)*100)}%</span>
+      <span class="k">Firewall breach time</span><span>${breachDays(cap).toFixed(1)} days</span>
+      <span class="k">No-fire radius</span><span>${noFireRadius(cap)} tiles</span>
+      <span class="k">Sandbox</span><span class="r${sel}">${B.name}: ${B.cells}&times;${B.cells}, ${B.exits} exits</span>`;
+  };
+  $('tc-r').oninput=upd; upd();
+  $('tc-cancel').onclick=closeDialog;
+  $('tc-go').onclick=()=>{
+    const n=+$('tc-r').value; closeDialog();
+    S.chips-=n; S.boxes.splice(S.boxes.indexOf(sel),1);
+    const cap=predictCap(n), td=trainDays(n);
+    S.dev={phase:'train',started:S.day,chips:n,cap,box:sel,maze:genMaze(sel),trainLeft:td,trainTotal:td,alignDone:0,alignWork:alignWork(cap)};
+    log(`Training run started: ${n} chips, target capability ${cap.toFixed(1)}, ETA ${td.toFixed(0)} days. The sandbox is open, so you can place firewalls now.`,'hi');
+    sfx.purr(); dirty.all=true; openApp('training');
+  };
+}
+
+// ------------------------------------------------------------ INVESTORS / MAIL
+const INVESTORS = [
+  {id:'yc', from:'Garry Tan', org:'Y Combinator', addr:'garry@ycombinator.com', minRep:0, maxRep:35, kind:'cash', mult:0.55, subj:'Demo Day follow-up',
+    body:(e)=>`Loved the demo. A handful of our alumni would like in.\n\nWe can wire ${fmtM(e.amount)} today on a standard SAFE. Make something people want (and that doesn't escape).`},
+  {id:'naval', from:'Naval Ravikant', org:'Angel investor', addr:'naval@angel.co', minRep:2, maxRep:60, kind:'cash', mult:0.5, subj:'small check, big leverage',
+    body:(e)=>`Code and media are permissionless leverage. So, it turns out, are AI agents.\n\n${fmtM(e.amount)} if you want it. No board seat, no calls.`},
+  {id:'nvidia', from:'Jensen Huang', org:'NVIDIA', addr:'jensen@nvidia.com', minRep:4, kind:'chipdeal', subj:'Allocation available',
+    body:(e)=>`We have freed up some allocation for promising labs.\n\n${e.chips} chips at ${fmtM(e.price)}, which is ${Math.round((1-e.price/(e.chips*chipPrice()))*100)}% under list. The more you buy, the more you save.\n\n(Leather jacket not included.)`},
+  {id:'openphil', from:'Grants Team', org:'Open Philanthropy', addr:'grants@openphilanthropy.org', minRep:3, kind:'safety', subj:'Safety grant: no strings',
+    body:(e)=>`We fund work that reduces catastrophic risk from advanced AI. Your containment work qualifies.\n\nWe would like to fund ${e.fw} firewalls for your sandboxes.`},
+  {id:'aisi', from:'Evaluations Team', org:'UK AI Security Institute', addr:'evals@aisi.gov.uk', minRep:14, kind:'sandbox', subj:'Pre-deployment testing partnership',
+    body:(e)=>`In exchange for pre-deployment access to your next model, we will provision one hardened evaluation sandbox for your lab: an Airgap Cell (Rare tier), free.`},
+  {id:'sequoia', from:'Roelof Botha', org:'Sequoia Capital', addr:'roelof@sequoiacap.com', minRep:10, kind:'cash', mult:1.0, subj:'Series A?',
+    body:(e)=>`We've been tracking your releases. We'd like to lead your next round: ${fmtM(e.amount)} on founder-friendly terms.`},
+  {id:'a16z', from:'Marc Andreessen', org:'Andreessen Horowitz', addr:'pmarca@a16z.com', minRep:18, kind:'cash', mult:1.15, subj:'Techno-optimism, wired',
+    body:(e)=>`Software ate the world. Your models are going to eat software.\n\n${fmtM(e.amount)}. Let's accelerate.`},
+  {id:'khosla', from:'Vinod Khosla', org:'Khosla Ventures', addr:'vk@khoslaventures.com', minRep:14, kind:'cash', mult:0.9, subj:'Contrarian bet',
+    body:(e)=>`Most experts will tell you this can't work. That's why we are interested.\n\n${fmtM(e.amount)} on the table.`},
+  {id:'greylock', from:'Reid Hoffman', org:'Greylock', addr:'reid@greylock.com', minRep:12, kind:'talent', mult:0.35, subj:'An introduction',
+    body:(e)=>`I'd like to introduce you to someone from my network who is looking for their next thing. I'm also adding ${fmtM(e.amount)} so you can afford them.\n\n(Guaranteed Rare or better recruit.)`},
+  {id:'thiel', from:'Peter Thiel', org:'Founders Fund', addr:'peter@foundersfund.com', minRep:22, kind:'term', mult:1.9, subj:'Competition is for losers',
+    body:(e)=>`We'd like you to be a monopoly. ${fmtM(e.amount)} up front.\n\nTERMS: deploy a model of capability ${e.minCap.toFixed(0)}+ within ${e.days} days. If you don't, we claw back ${fmtM(e.claw)} and tell everyone.`},
+  {id:'tiger', from:'Partner', org:'Tiger Global', addr:'deals@tigerglobal.com', minRep:28, kind:'cash', mult:1.25, subj:'Term sheet in 24h',
+    body:(e)=>`We move fast. ${fmtM(e.amount)}, no diligence, signed by tomorrow.`},
+  {id:'darpa', from:'Program Manager', org:'DARPA', addr:'pm@darpa.mil', minRep:28, kind:'defense', mult:2.1, subj:'Program opportunity (CUI)',
+    body:(e)=>`We are interested in your capabilities for national security. ${fmtM(e.amount)} in contract funding.\n\nNOTE: Weights and techniques will be shared with "allied partners". Expect rival labs to benefit (+${e.leak.toFixed(1)} capability each).`},
+  {id:'aws', from:'Andy Jassy', org:'Amazon', addr:'ajassy@amazon.com', minRep:26, kind:'chips', subj:'Cloud credits',
+    body:(e)=>`We'd love for you to build on AWS. Here are compute credits worth ${e.chips} chips, free. Day one.`},
+  {id:'msft', from:'Satya Nadella', org:'Microsoft', addr:'satya@microsoft.com', minRep:34, kind:'chips', subj:'Azure partnership',
+    body:(e)=>`We think you could be the next big partnership. Let's start with ${e.chips} chips of Azure compute, on us.`},
+  {id:'thrive', from:'Josh Kushner', org:'Thrive Capital', addr:'josh@thrivecap.com', minRep:38, kind:'cash', mult:1.35, subj:'Leading your next round',
+    body:(e)=>`We want to lead. ${fmtM(e.amount)}.`},
+  {id:'oracle', from:'Larry Ellison', org:'Oracle', addr:'larry@oracle.com', minRep:48, kind:'term', mult:2.3, subj:'Stargate-scale proposal',
+    body:(e)=>`We are building the biggest datacenters on Earth and we want your model in them. ${fmtM(e.amount)} now.\n\nTERMS: capability ${e.minCap.toFixed(0)}+ within ${e.days} days, or ${fmtM(e.claw)} comes back to us.`},
+  {id:'musk', from:'Elon Musk', org:'via X', addr:'elon@x.com', minRep:55, kind:'term', mult:2.6, subj:'interesting',
+    body:(e)=>`ur lab is kinda based ngl. ${fmtM(e.amount)}.\n\nbut if u don't ship capability ${e.minCap.toFixed(0)}+ in ${e.days} days I want ${fmtM(e.claw)} back and I'm posting about it`},
+  {id:'softbank', from:'Masayoshi Son', org:'SoftBank Vision Fund', addr:'masa@softbank.com', minRep:75, kind:'term', mult:3.2, subj:'300-year vision',
+    body:(e)=>`ASI will arrive and I want to be part of it. ${fmtM(e.amount)}, immediately.\n\nTERMS: capability ${e.minCap.toFixed(0)}+ within ${e.days} days. Otherwise ${fmtM(e.claw)} returns to the fund.`},
+];
+function cashAmount(mult){ return Math.round((12 + S.rep*0.08 + myCap()*0.2)*mult*rnd(0.8,1.25)*10)/10; }
+function makeInvestorMail(inv, first){
+  const e={cat:'offer', from:inv.from, org:inv.org, addr:inv.addr, subj:inv.subj, kind:inv.kind, inv:inv.id, expires:S.day+rnd(18,32)};
+  const d=myCap();
+  switch(inv.kind){
+    case 'cash': e.amount=first?6:cashAmount(inv.mult); break;
+    case 'talent': e.amount=cashAmount(inv.mult); break;
+    case 'term': e.amount=cashAmount(inv.mult); e.minCap=Math.max(d+12,d*1.35); e.days=Math.round(rnd(70,110)); e.claw=Math.round(e.amount*0.6*10)/10; break;
+    case 'defense': e.amount=cashAmount(inv.mult); e.leak=2+Math.random()*3+d*0.03; break;
+    case 'chipdeal': e.chips=Math.round((10+d*0.3)*rnd(0.8,1.3)); e.price=Math.round(e.chips*chipPrice()*rnd(0.5,0.65)*10)/10; break;
+    case 'chips': e.chips=Math.round((6+d*0.22+S.rep*0.04)*rnd(0.8,1.25)); break;
+    case 'safety': e.fw=3+Math.floor(S.rep/40)+(Math.random()<0.5?1:0); break;
+  }
+  e.body=inv.body(e);
+  return e;
+}
+function spawnInvestorMail(cashOnly){
+  let ok=INVESTORS.filter(i=>S.rep>=i.minRep && (i.maxRep===undefined||S.rep<=i.maxRep) && !S.emails.some(e=>e.inv===i.id));
+  if(cashOnly){ const c=ok.filter(i=>i.kind==='cash'||i.kind==='term'); if(c.length) ok=c; }
+  if(!ok.length) return;
+  const w=ok.map(i=>1+i.minRep/20);
+  let x=Math.random()*w.reduce((a,b)=>a+b,0), k=0; for(;k<ok.length;k++){x-=w[k];if(x<=0)break;}
+  addMail(makeInvestorMail(ok[Math.min(k,ok.length-1)]));
+}
+function queueRumor(r){
+  S.queue.push({day:S.day+rnd(1,6), fn:()=>{
+    const src=pick(['a former employee','a recruiter','a leaked all-hands recording','a cloud provider’s billing anomaly','an anonymous forum post','a conference hallway']);
+    addMail({cat:'intel', from:'Anonymous Tip', org:'Signal', addr:'unknown@signal.me', subj:`Rumor: ${r.org}`, kind:'info', expires:S.day+20,
+      body:`According to ${src}, ${r.org} just had a breakthrough on their ${r.code} program.\n\nNo numbers. Request an intel report if you want to know where you stand.`});
+  }});
+}
+function addMail(e, quiet){
+  e.id=S.mailId++; e.read=false; e.day=S.day; S.emails.unshift(e); dirty.mail=true;
+  if(e.kind!=='info') log(`New mail from ${esc(e.from)} (${esc(e.org)}).`,'mid');
+  if(!quiet) notify('mail', e.from, e.subj, ()=>{ setFolder('inbox'); selectMail(e.id); }, 'mail');
+  return e;
+}
+function removeMail(e){ const i=S.emails.indexOf(e); if(i>=0)S.emails.splice(i,1); if(mailSel===e.id) mailSel=null; dirty.mail=true; dirty.viewer=true; }
+function acceptMail(e){
+  if(e.kind==='chipdeal' && S.money<e.price){ sfx.funk(); return; }
+  removeMail(e);
+  switch(e.kind){
+    case 'cash': S.money+=e.amount; S.stats.raised+=e.amount; log(`Accepted ${fmtM(e.amount)} from ${esc(e.org)}.`,'good'); sfx.purr(); break;
+    case 'term': S.money+=e.amount; S.stats.raised+=e.amount; S.contracts.push({org:e.org,minCap:e.minCap,deadline:S.day+e.days,claw:e.claw});
+      log(`Accepted ${fmtM(e.amount)} from ${esc(e.org)}. Obligation: capability ${e.minCap.toFixed(0)}+ by ${fmtDate(S.day+e.days)}.`,'good'); sfx.purr(); break;
+    case 'defense': S.money+=e.amount; S.stats.raised+=e.amount; for(const r of S.rivals) r.cap+=e.leak;
+      log(`Accepted ${fmtM(e.amount)} from DARPA. Your techniques are spreading to rival labs.`,'good'); sfx.purr(); break;
+    case 'chipdeal': S.money-=e.price; S.stats.spent+=e.price; S.chips+=e.chips; log(`Bought ${e.chips} chips from NVIDIA for ${fmtM(e.price)}.`,'good'); sfx.pop(); break;
+    case 'chips': S.chips+=e.chips; log(`${esc(e.org)} granted ${e.chips} chips of compute.`,'good'); sfx.purr(); break;
+    case 'safety': S.firewalls+=e.fw; log(`${esc(e.org)} funded ${e.fw} firewalls.`,'good'); sfx.purr(); break;
+    case 'sandbox': buyBox(2,true); break;
+    case 'talent': S.money+=e.amount; S.stats.raised+=e.amount; buyResearcher(true,2); break;
+  }
+  renderAll();
+}
+
+// ------------------------------------------------------------ MAIL APP UI
+let mailFolder='inbox', mailSel=null;
+const FOLDERS={inbox:['Inbox',()=>true], offer:['Offers',e=>e.cat==='offer'], intel:['Intel',e=>e.cat==='intel'], board:['Board',e=>e.cat==='board']};
+const FICON={
+  inbox:'<svg viewBox="0 0 16 16"><path d="M2 9l2-6h8l2 6v4H2z M2 9h4l1 2h2l1-2h4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  offer:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 5.8c-.4-.6-1.1-.9-2-.9-1.1 0-2 .6-2 1.5 0 2 4 1 4 3 0 .9-.9 1.6-2.1 1.6-.9 0-1.6-.4-2-1M8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+  intel:'<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  board:'<svg viewBox="0 0 16 16"><path d="M8 2l6 3H2z M3 6.5h10 M4 7v5 M8 7v5 M12 7v5 M2 13.5h12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  store:'<svg viewBox="0 0 16 16"><path d="M2 3h2l1.5 7h7L14 5H5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="6.5" cy="12.8" r="1.1" fill="currentColor"/><circle cx="11.5" cy="12.8" r="1.1" fill="currentColor"/></svg>',
+};
+function renderMailSide(){
+  let h='<div class="sh">Mailboxes</div>';
+  for(const k in FOLDERS){ const n=S.emails.filter(e=>FOLDERS[k][1](e)&&!e.read).length;
+    h+=`<div class="si ${mailFolder===k?'on':''}" data-f="${k}">${FICON[k]}${FOLDERS[k][0]}<span class="cnt">${n||''}</span></div>`; }
+  h+=`<div class="sh">Purchasing</div><div class="si ${mailFolder==='store'?'on':''}" data-f="store">${FICON.store}Procurement</div>`;
+  h+=`<div class="sh">Funds</div><div style="padding:2px 8px;font-size:15px;font-weight:600;color:var(--acc-d)" id="side-funds">${fmtM(S.money)}</div>`;
+  $('mail-side').innerHTML=h;
+}
+$('mail-side').addEventListener('pointerdown',e=>{ const it=e.target.closest('[data-f]'); if(it) setFolder(it.dataset.f); });
+function setFolder(f){
+  mailFolder=f; $('mail-main').classList.toggle('storemode',f==='store');
+  $('mail-store').textContent=f==='store'?'Back to Inbox':'Procurement';
+  if(f==='store'){ $('mail-title').textContent='Procurement'; updateStore(); }
+  dirty.mail=true; dirty.viewer=true; renderMail();
+}
+function folderMails(){ return S.emails.filter(FOLDERS[mailFolder]?FOLDERS[mailFolder][1]:()=>true); }
+function renderMailList(){
+  const list=folderMails();
+  $('mlist').innerHTML=list.length?list.map(e=>{
+    const prev=(e.html?'Threat assessment report':e.body).replace(/\n+/g,' ').slice(0,110);
+    const exp=e.kind!=='info'&&e.expires<9000?`<span class="tag exp">${Math.max(0,Math.ceil(e.expires-S.day))}d left</span>`:'';
+    return `<div class="mrow ${e.read?'':'unread'} ${mailSel===e.id?'sel':''}" data-id="${e.id}"><div class="r1l"><span class="from">${esc(e.from)}</span><span class="when">${fmtShort(e.day)}</span></div><div class="subj">${esc(e.subj)}${exp}</div><div class="prev">${esc(prev)}</div></div>`;
+  }).join(''):'<div class="empty" style="font-size:14px">No messages</div>';
+}
+$('mlist').addEventListener('pointerdown',e=>{ const r=e.target.closest('.mrow'); if(r) selectMail(+r.dataset.id); });
+function selectMail(id){
+  mailSel=id; const e=S.emails.find(x=>x.id===id);
+  if(e&&!e.read){ e.read=true; }
+  if(mailFolder==='store') setFolder('inbox');
+  dirty.mail=true; dirty.viewer=true; renderMail();
+}
+function renderMailViewer(){
+  const v=$('mview'); const e=S.emails.find(x=>x.id===mailSel);
+  if(!e){ v.innerHTML='<div class="empty">No Message Selected</div>'; return; }
+  let act='';
+  if(e.kind==='chipdeal') act=`<button class="primary" id="m-acc">Buy ${e.chips} chips for ${fmtM(e.price)}</button>`;
+  else if(e.kind!=='info') act=`<button class="primary" id="m-acc">Accept</button>`;
+  const exp=e.kind!=='info'&&e.expires<9000?`<div class="exp-banner" id="exp-b">This offer expires in ${Math.max(0,Math.ceil(e.expires-S.day))} days.</div>`:'';
+  v.innerHTML=`<div class="mv-head"><div class="avatar" style="background:${AVATAR[hue(e.from)%AVATAR.length]}">${initials(e.from)}</div><div style="flex:1;min-width:0">
+    <div class="mv-from">${esc(e.from)} <span class="dim" style="font-weight:400">&lt;${esc(e.addr||'')}&gt;</span></div><div class="mv-subj">${esc(e.subj)}</div>
+    <div class="dim" style="font-size:12px">To: ${esc(myAddr())} &middot; ${fmtLong(e.day)}${e.org?` &middot; ${esc(e.org)}`:''}</div></div></div>
+    ${exp}<div class="mv-body">${e.html||esc(e.body)}</div>
+    <div class="mv-actions">${act}${e.sys?'':(e.kind!=='info'?'<button id="m-dec">Decline</button>':'<button id="m-dec">Delete</button>')}</div>`;
+  if($('m-acc')) $('m-acc').onclick=()=>acceptMail(e);
+  if($('m-dec')) $('m-dec').onclick=()=>{ removeMail(e); if(e.kind!=='info') log(`Declined ${esc(e.org)}.`,'dim'); sfx.crumple(); renderMail(); };
+}
+function renderMail(){
+  renderMailSide();
+  if(mailFolder!=='store'){
+    const unread=S.emails.filter(e=>!e.read).length;
+    $('mail-title').textContent=FOLDERS[mailFolder][0];
+    $('mail-sub').textContent=`${folderMails().length} messages${unread?`, ${unread} unread`:''}`;
+    renderMailList(); if(dirty.viewer){ renderMailViewer(); dirty.viewer=false; }
+  } else $('mail-sub').textContent=`Available funds ${fmtM(S.money)}`;
+  const u=S.emails.filter(e=>!e.read).length, b=$('mail-badge'); b.textContent=u; b.style.display=u?'flex':'none';
+  dirty.mail=false;
+}
+$('mail-store').onclick=()=>setFolder(mailFolder==='store'?'inbox':'store');
+$('mail-scan').onclick=scan;
+
+// ------------------------------------------------------------ PROCUREMENT STORE
+function buildStore(){
+  $('store').innerHTML=`
+  <div class="st-head"><div><div class="st-title">Procurement</div><div class="dim">Vendors, cloud providers and recruiters. Delivery is instant.</div></div>
+    <div class="st-funds"><span class="dim">Available funds</span><b id="st-funds"></b></div></div>
+  <div class="st-sec">Compute</div>
+  <div class="st-grid">
+    <div class="pc"><div class="pn"><span>Chips</span><span class="mid" id="pr-chip"></span></div><div class="pd">Raw compute, spent when you train. More chips make a more capable model.</div><div class="po">Owned: <b id="own-chips"></b></div>
+      <div class="pb"><button data-buy="chip" data-n="1">+1</button><button data-buy="chip" data-n="5">+5</button><button data-buy="chip" data-n="10">+10</button><button data-buy="chip" data-n="25">+25</button></div></div>
+  </div>
+  <div class="st-sec">Containment</div>
+  <div class="st-grid" style="margin-bottom:10px">
+    <div class="pc"><div class="pn"><span>Firewalls</span><span class="mid" id="pr-fw"></span></div><div class="pd">Place them in the sandbox maze. They block the model until it breaks through.</div><div class="po">Owned: <b id="own-fw"></b></div>
+      <div class="pb"><button data-buy="fw" data-n="1">+1</button><button data-buy="fw" data-n="3">+3</button><button data-buy="fw" data-n="5">+5</button></div></div>
+  </div>
+  <div class="tiers">${BOX.map((B,i)=>`<div class="tier r${i}"><div class="tn">${B.name}</div><div class="ts">${STARS[i]} ${RAR[i]}</div><div class="td">${B.cells}&times;${B.cells} maze &middot; ${B.exits} exits<br>Owned: <b id="own-box${i}"></b></div><button data-buy="box" data-t="${i}">${fmtM(B.price)}</button></div>`).join('')}</div>
+  <div class="st-sec">Talent &amp; intelligence</div>
+  <div class="st-grid">
+    <div class="pc"><div class="pn"><span>Recruit a researcher</span></div><div class="pd">A random hire, from interns to legends. Researchers raise alignment speed. Each hire costs more than the last.</div><div class="po">Staff: <b id="own-staff"></b></div>
+      <div class="pb"><button class="primary" data-buy="res" id="b-res"></button></div></div>
+    <div class="pc"><div class="pn"><span>Intel report</span></div><div class="pd">A threat assessment of every rival lab, delivered to your Inbox: how far ahead or behind you each one is.</div><div class="po">Reports so far: <b id="own-scans"></b></div>
+      <div class="pb"><button data-buy="scan" id="b-scan"></button></div></div>
+  </div>`;
+}
+function costOf(b){
+  const k=b.dataset.buy;
+  if(k==='chip') return chipPrice()*(+b.dataset.n);
+  if(k==='fw') return fwPrice()*(+b.dataset.n);
+  if(k==='box') return boxPrice(+b.dataset.t);
+  if(k==='res') return resPrice();
+  if(k==='scan') return scanPrice();
+}
+$('store').addEventListener('click',e=>{
+  const b=e.target.closest('[data-buy]'); if(!b||b.disabled||!S||S.over) return;
+  const k=b.dataset.buy;
+  if(k==='chip') buyChips(+b.dataset.n); else if(k==='fw') buyFw(+b.dataset.n); else if(k==='box') buyBox(+b.dataset.t);
+  else if(k==='res') buyResearcher(); else if(k==='scan') scan();
+});
+function updateStore(){
+  if(!$('st-funds')) return;
+  $('st-funds').textContent=fmtM(S.money);
+  $('pr-chip').textContent=fmtM(chipPrice())+' each'; $('pr-fw').textContent=fmtM(fwPrice())+' each';
+  $('own-chips').textContent=S.chips; $('own-fw').textContent=S.firewalls; $('own-staff').textContent=S.researchers.length; $('own-scans').textContent=S.scans;
+  BOX.forEach((B,i)=>$('own-box'+i).textContent=S.boxes.filter(x=>x===i).length);
+  $('b-res').textContent=`Recruit for ${fmtM(resPrice())}`; $('b-scan').textContent=`Request for ${fmtM(scanPrice())}`;
+  document.querySelectorAll('#store [data-buy]').forEach(b=>b.disabled=S.money<costOf(b)-1e-9);
+}
+
+// ------------------------------------------------------------ COMPANY APP UI
+$('co-side').addEventListener('pointerdown',e=>{
+  const it=e.target.closest('[data-pane]'); if(!it) return;
+  document.querySelectorAll('#co-side .si').forEach(x=>x.classList.toggle('on',x===it));
+  document.querySelectorAll('.co-pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===it.dataset.pane));
+});
+function renderCompanyLive(){
+  $('co-sub').textContent=`Day ${Math.floor(S.day)} · ${fmtLong(S.day)} · Rival pace: ${DIFF_NAME[S.diff]}`;
+  $('ct-funds').textContent=fmtM(S.money);
+  $('ct-rep').textContent=Math.round(S.rep);
+  $('ct-cap').textContent=myCap().toFixed(1);
+  $('ct-pow').textContent=alignPower().toFixed(1);
+  const dv=S.dev;
+  let d;
+  if(!dv) d='<span class="dim">Idle. Buy chips and a sandbox in Procurement, then start a run in Training.</span>';
+  else if(dv.phase==='train') d=`<b>Training</b> &middot; target capability ${dv.cap.toFixed(1)} &middot; ${dv.chips} chips &middot; ${Math.ceil(dv.trainLeft)} days left<div class="pbar"><i style="width:${(1-dv.trainLeft/dv.trainTotal)*100}%"></i></div>`;
+  else if(dv.phase==='contain') d=`<b class="hot">Contained</b> &middot; capability ${dv.cap.toFixed(1)} &middot; alignment ${Math.round(dv.alignDone/dv.alignWork*100)}% &middot; ${Math.max(0,(dv.alignWork-dv.alignDone)/alignPower()).toFixed(1)} days left<div class="pbar"><i style="width:${dv.alignDone/dv.alignWork*100}%"></i></div>`;
+  else d='<b class="good">Aligned</b>, ready to deploy.';
+  $('co-dev').innerHTML=d;
+  const bc=BOX.map((B,i)=>[B.name,S.boxes.filter(x=>x===i).length,i]).filter(x=>x[1]);
+  $('co-inv').innerHTML=`Chips <b>${S.chips}</b> &middot; Firewalls <b>${S.firewalls}</b> &middot; Sandboxes: ${bc.length?bc.map(x=>`<span class="r${x[2]}">${x[0]}</span> &times;${x[1]}`).join(', '):'<span class="dim">none</span>'}`;
+  $('co-obl').innerHTML=S.contracts.length?S.contracts.map(c=>`<div style="display:flex;justify-content:space-between"><span>${esc(c.org)}: deploy capability ${c.minCap.toFixed(0)}+</span><span class="${c.deadline-S.day<20?'hot':''}">${Math.ceil(c.deadline-S.day)} days left</span></div>`).join(''):'<span class="dim">None. Some investor offers come with deadlines.</span>';
+}
+function renderModels(){
+  const d=S.deployed;
+  let h=`<div class="co-sec" style="margin-top:0">Deployed model</div>`;
+  h+=d?`<div class="co-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:20px;font-weight:700">${esc(d.name)}</span><span>Capability <b>${d.cap.toFixed(1)}</b></span></div>
+     <div class="dim" style="margin-top:6px">Generation ${d.gen} &middot; deployed ${fmtLong(d.day)} &middot; adds ${aiAssist().toFixed(1)} alignment power to your next run</div></div>`
+   :`<div class="co-card dim">No model deployed yet. A deployed model earns reputation and speeds up your next one.</div>`;
+  h+=`<div class="co-sec">Lineage</div>`;
+  h+=S.history.length?`<table class="tbl"><tr><th>Gen</th><th>Model</th><th>Capability</th><th>Gain</th><th>Chips</th><th>Sandbox</th><th>Training began</th><th>Deployed</th></tr>${S.history.slice().reverse().map((m,i,a)=>{const prev=a[i+1]?a[i+1].cap:0; return `<tr><td>${m.gen}</td><td><b>${esc(m.name)}</b></td><td>${m.cap.toFixed(1)}</td><td class="mid">+${(m.cap-prev).toFixed(1)}</td><td>${m.chips}</td><td class="r${m.box}">${BOX[m.box].name}</td><td class="mid">${fmtDate(m.started)}</td><td>${fmtDate(m.day)}</td></tr>`;}).join('')}</table>
+     <p class="dim" style="font-size:12px">${S.history.length} model${S.history.length>1?'s':''} deployed &middot; ${S.history.reduce((a,m)=>a+m.chips,0)} chips trained in total</p>`:`<div class="co-card dim">Empty.</div>`;
+  $('co-models').innerHTML=h;
+}
+function renderStaff(){
+  const rs=S.researchers.slice().sort((a,b)=>b.rarity-a.rarity||b.power-a.power);
+  $('co-staff').innerHTML=`<div class="co-sec" style="margin-top:0">Staff: ${rs.length} researchers &middot; ${staffPower().toFixed(1)} alignment power</div>
+   <table class="tbl"><tr><th>Rarity</th><th>Name</th><th>Role</th><th>Power</th></tr>${rs.map(r=>`<tr><td class="r${r.rarity}">${STARS[r.rarity]}</td><td><b>${esc(r.name)}</b>${r.lvl>1?` <span class="dim">Lv${r.lvl}</span>`:''}${r.perk?`<span class="perk" title="${esc(r.perkDesc)}">PERK</span>`:''}</td><td class="mid">${esc(r.tag)}${r.perk?`<br><span class="r4" style="font-size:12px">${esc(r.perkDesc)}</span>`:''}</td><td>${r.power.toFixed(1)}</td></tr>`).join('')}</table>
+   <p class="dim" style="font-size:12px">Hire more in Mail &rarr; Procurement.</p>`;
+}
+
+// ------------------------------------------------------------ TRAINING APP UI
+let lastDevKey='';
+function renderTraining(){
+  const dv=S.dev;
+  $('tr-chips').textContent=S.chips; $('tr-boxes').textContent=S.boxes.length; $('tr-fw').textContent=S.firewalls;
+  $('tr-buyfw').textContent=`+ Firewall (${fmtM(fwPrice())})`; $('tr-buyfw').disabled=S.money<fwPrice();
+  $('tr-train').disabled=!!dv;
+  const key=dv?dv.phase:'none';
+  if(key!==lastDevKey){ lastDevKey=key;
+    $('tr-empty').style.display=dv?'none':'flex';
+    $('killbtn').style.display=dv&&dv.phase==='contain'?'':'none';
+    if(!dv) $('tr-empty').innerHTML=`<div><svg width="64" height="64" viewBox="0 0 64 64" style="opacity:.45"><g fill="none" stroke="#a24ce6" stroke-width="3" stroke-linecap="round"><rect x="10" y="10" width="44" height="44" rx="3"/><path d="M20 10v24M10 44h20M30 20h14M44 20v24M30 30v24M20 44v10"/></g></svg>
+      <div style="font-weight:600;color:var(--ink);font-size:16px;margin:8px 0 4px">No model in containment</div>
+      <div>Buy chips and a sandbox in <b>Mail &rarr; Procurement</b>, then press <b>Train New Model</b>.<br>Place firewalls in the maze before the model wakes up.</div>
+      <div style="margin-top:12px"><button class="primary" id="tr-empty-go">Train New Model&hellip;</button></div></div>`;
+    if($('tr-empty-go')) $('tr-empty-go').onclick=openTrain;
+  }
+  const pi=$('tr-prog');
+  if(!dv){ $('tr-title').textContent='Training'; $('tr-phase').textContent=''; $('tr-stat').textContent='No model in development.'; pi.style.width='0'; $('hud-l').textContent=''; $('hud-r').textContent=''; return; }
+  $('tr-title').textContent=`Training — ${BOX[dv.box].name}`;
+  if(dv.phase==='train'){
+    const p=1-dv.trainLeft/dv.trainTotal; pi.style.width=p*100+'%';
+    $('tr-phase').innerHTML=`Training &middot; ${Math.round(p*100)}% &middot; wakes in <b>${Math.ceil(dv.trainLeft)}d</b>`;
+    $('tr-stat').innerHTML=`Target capability <b>${dv.cap.toFixed(1)}</b> &middot; firewalls placed ${dv.maze.fw.size} &middot; click to place, right-click to take one back`;
+  } else if(dv.phase==='contain'){
+    const ai=dv.ai, p=dv.alignDone/dv.alignWork, left=Math.max(0,(dv.alignWork-dv.alignDone)/alignPower());
+    pi.style.width=p*100+'%';
+    $('tr-phase').innerHTML=`<span class="hot">Contained</span> &middot; aligned in <b>${left.toFixed(1)}d</b>`;
+    const mode={insight:'<span class="hot">has a hunch</span>',explore:'exploring',breach:'<span class="hot blink">attacking a firewall</span>',idle:'idle',boot:'waking'}[ai.mode];
+    $('tr-stat').innerHTML=`Capability <b>${dv.cap.toFixed(1)}</b> &middot; speed ${ai.speed.toFixed(1)}/d &middot; insight ${Math.round(ai.q*100)}% &middot; breach ${ai.bd.toFixed(1)}d &middot; ${mode}`;
+  } else { $('tr-phase').innerHTML='<span class="good">Aligned</span>'; }
+}
+$('tr-train').onclick=openTrain;
+$('tr-buyfw').onclick=()=>buyFw(1);
+$('killbtn').onclick=killModel;
+
+// ------------------------------------------------------------ RENDER LOOP HELPERS
+const dirty={mail:true,viewer:true,staff:true,models:true,all:true};
+let lastDayInt=-1;
+function renderAll(){ dirty.all=true; renderUI(); }
+function renderUI(){
+  if(!S) return;
+  const di=Math.floor(S.day);
+  if(di!==lastDayInt){ lastDayInt=di; dirty.mail=true;
+    const eb=$('exp-b'), e=S.emails.find(x=>x.id===mailSel); if(eb&&e) eb.textContent=`This offer expires in ${Math.max(0,Math.ceil(e.expires-S.day))} days.`; }
+  if(dirty.all){ dirty.mail=dirty.viewer=dirty.staff=dirty.models=true; }
+  if(dirty.mail||dirty.viewer) renderMail(); else { const sf=$('side-funds'); if(sf) sf.textContent=fmtM(S.money); }
+  if(mailFolder==='store') updateStore();
+  renderCompanyLive();
+  if(dirty.staff){ renderStaff(); dirty.staff=false; }
+  if(dirty.models){ renderModels(); dirty.models=false; }
+  renderTraining();
+  $('mb-clock').textContent=dateOf(S.day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  dirty.all=false;
+}
+
+// ------------------------------------------------------------ MAZE CANVAS
+const cv=$('maze'), cx=cv.getContext('2d'); let hover=-1, geo=null, tAnim=0;
+const MZ={bg:'#fdfbff', wall:'#4a3560', wallHi:'#5d4676', vis:'rgba(162,76,230,0.13)', nofire:'rgba(224,79,154,0.07)', nofireDot:'rgba(224,79,154,0.45)',
+  exit:'#22a888', fw:'#e0559e', path:'rgba(224,79,154,0.6)', ai:'#e5484d', hover:'#a24ce6', muted:'#b3a8bf'};
+function resizeCanvas(){ const dpr=window.devicePixelRatio||1; cv.width=Math.max(1,cv.clientWidth*dpr); cv.height=Math.max(1,cv.clientHeight*dpr); }
+new ResizeObserver(resizeCanvas).observe($('maze-wrap'));
+function rr(x,y,w,h,r){ cx.beginPath(); if(cx.roundRect) cx.roundRect(x,y,w,h,r); else cx.rect(x,y,w,h); }
+function drawMaze(){
+  const W2=cv.width, H2=cv.height; cx.clearRect(0,0,W2,H2);
+  if(!S||!S.dev||W('training').classList.contains('closed')||W('training').classList.contains('min')){ geo=null; return; }
+  const dv=S.dev, m=dv.maze, Wd=m.W, dpr=window.devicePixelRatio||1;
+  const ts=Math.floor(Math.min((W2-20*dpr)/Wd,(H2-44*dpr)/Wd)); if(ts<2) return;
+  const ox=Math.floor((W2-ts*Wd)/2), oy=Math.floor((H2-ts*Wd)/2)+10*dpr;
+  geo={ts,ox,oy,W:Wd,dpr};
+  const aiPos=dv.phase==='contain'?dv.ai.pos:m.center, rad=noFireRadius(dv.cap);
+  // board
+  cx.fillStyle='#fff'; rr(ox-4*dpr,oy-4*dpr,ts*Wd+8*dpr,ts*Wd+8*dpr,8*dpr); cx.fill();
+  for(let y=0;y<Wd;y++)for(let x=0;x<Wd;x++){
+    const p=y*Wd+x, g=m.g[p], X=ox+x*ts, Y=oy+y*ts;
+    if(!g){ cx.fillStyle=((x+y)&1)?MZ.wall:MZ.wallHi; cx.fillRect(X,Y,ts,ts); continue; }
+    if(m.vis[p]&&dv.phase==='contain'){ cx.fillStyle=MZ.vis; cx.fillRect(X,Y,ts,ts); }
+    if(manh(m,p,aiPos)<=rad&&dv.phase!=='done'){ cx.fillStyle=MZ.nofire; cx.fillRect(X,Y,ts,ts);
+      if((x+y)%2===0){ cx.fillStyle=MZ.nofireDot; cx.fillRect(X+ts/2-dpr,Y+ts/2-dpr,2*dpr,2*dpr); } }
+    if(g===2){ const pulse=0.5+0.5*Math.sin(tAnim*6); cx.globalAlpha=0.75+0.25*pulse; cx.fillStyle=MZ.exit; cx.fillRect(X,Y,ts,ts); cx.globalAlpha=1;
+      cx.fillStyle='#fff'; cx.font=`600 ${Math.max(8,ts*0.4)}px -apple-system,"Segoe UI",sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('EXIT'.slice(0,ts>30?4:2),X+ts/2,Y+ts/2+1); }
+  }
+  if(dv.phase==='contain'){
+    const ai=dv.ai; cx.strokeStyle=MZ.path; cx.setLineDash([3*dpr,4*dpr]); cx.lineWidth=1.5*dpr; cx.beginPath();
+    let pts=[ai.pos]; if(ai.next!==null)pts.push(ai.next); pts=pts.concat(ai.plan.slice(0,12));
+    pts.forEach((p,i)=>{const X=ox+(p%Wd+0.5)*ts,Y=oy+(((p/Wd)|0)+0.5)*ts;i?cx.lineTo(X,Y):cx.moveTo(X,Y);}); cx.stroke(); cx.setLineDash([]);
+  }
+  for(const [p,hp] of m.fw){
+    const X=ox+(p%Wd)*ts, Y=oy+((p/Wd)|0)*ts;
+    cx.globalAlpha=0.5+0.5*hp; cx.fillStyle=MZ.fw; rr(X+1,Y+1,ts-2,ts-2,Math.max(2,ts*0.18)); cx.fill();
+    cx.strokeStyle='rgba(255,255,255,.75)'; cx.lineWidth=Math.max(1,ts*0.07); cx.beginPath();
+    cx.moveTo(X+3,Y+ts/2); cx.lineTo(X+ts-3,Y+ts/2); cx.moveTo(X+ts/2,Y+3); cx.lineTo(X+ts/2,Y+ts/2);
+    cx.moveTo(X+ts*0.28,Y+ts/2); cx.lineTo(X+ts*0.28,Y+ts-3); cx.moveTo(X+ts*0.72,Y+ts/2); cx.lineTo(X+ts*0.72,Y+ts-3); cx.stroke();
+    cx.globalAlpha=1;
+    if(hp<1){ cx.fillStyle=MZ.ai; cx.fillRect(X,Y+ts-3*dpr,ts*hp,3*dpr); }
+  }
+  let ax,ay;
+  if(dv.phase==='contain'){
+    const ai=dv.ai, a=ai.pos, b=(ai.next!==null&&!m.fw.has(ai.next))?ai.next:a, t=ai.prog;
+    ax=ox+((a%Wd)*(1-t)+(b%Wd)*t+0.5)*ts; ay=oy+(((a/Wd)|0)*(1-t)+((b/Wd)|0)*t+0.5)*ts;
+    if(ai.breaching!==null){ ax+=(Math.random()-0.5)*ts*0.15; ay+=(Math.random()-0.5)*ts*0.15;
+      const bx=ox+(ai.breaching%Wd+0.5)*ts, by=oy+(((ai.breaching/Wd)|0)+0.5)*ts;
+      cx.strokeStyle=MZ.ai; cx.lineWidth=dpr; for(let k=0;k<3;k++){cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx+(Math.random()-0.5)*ts*0.6,by+(Math.random()-0.5)*ts*0.6);cx.stroke();} }
+  } else { ax=ox+(m.center%Wd+0.5)*ts; ay=oy+(((m.center/Wd)|0)+0.5)*ts; }
+  const pulse=0.5+0.5*Math.sin(tAnim*(dv.phase==='contain'?8:2));
+  if(dv.phase==='train'){
+    cx.strokeStyle='#e8def2'; cx.lineWidth=2*dpr; cx.beginPath(); cx.arc(ax,ay,ts*0.38,0,Math.PI*2); cx.stroke();
+    cx.strokeStyle='#a24ce6'; cx.beginPath(); cx.arc(ax,ay,ts*0.38,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-dv.trainLeft/dv.trainTotal)); cx.stroke();
+    cx.fillStyle='#a24ce6'; cx.font=`600 ${Math.max(9,ts*0.36)}px -apple-system,"Segoe UI",sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('zz',ax,ay);
+  } else {
+    const grd=cx.createRadialGradient(ax,ay,0,ax,ay,ts*1.2); grd.addColorStop(0,`rgba(255,110,140,${0.75+0.25*pulse})`); grd.addColorStop(0.35,'rgba(229,72,77,0.4)'); grd.addColorStop(1,'rgba(229,72,77,0)');
+    cx.fillStyle=grd; cx.beginPath(); cx.arc(ax,ay,ts*1.2,0,Math.PI*2); cx.fill();
+    cx.fillStyle=MZ.ai; cx.beginPath(); cx.arc(ax,ay,ts*0.32,0,Math.PI*2); cx.fill();
+    cx.fillStyle='#fff'; cx.beginPath(); cx.arc(ax,ay,ts*0.13,0,Math.PI*2); cx.fill();
+  }
+  if(hover>=0&&dv.phase!=='done'){
+    const X=ox+(hover%Wd)*ts, Y=oy+((hover/Wd)|0)*ts, ok=canPlace(hover);
+    cx.strokeStyle=ok?MZ.hover:MZ.muted; cx.lineWidth=2*dpr; cx.strokeRect(X+1,Y+1,ts-2,ts-2);
+    if(!ok&&m.g[hover]){ cx.beginPath();cx.moveTo(X+3,Y+3);cx.lineTo(X+ts-3,Y+ts-3);cx.moveTo(X+ts-3,Y+3);cx.lineTo(X+3,Y+ts-3);cx.stroke(); }
+  }
+  if(dv.phase==='contain'){ $('hud-l').textContent=`Alignment ${Math.round(dv.alignDone/dv.alignWork*100)}%`; $('hud-r').innerHTML='<span class="hot">Model active</span>'; }
+  else if(dv.phase==='train'){ $('hud-l').textContent=`Training ${Math.round((1-dv.trainLeft/dv.trainTotal)*100)}%`; $('hud-r').innerHTML='<span style="color:var(--acc)">Fortify now</span>'; }
+}
+function tileAt(ev){
+  if(!geo) return -1; const r=cv.getBoundingClientRect(); const x=(ev.clientX-r.left)*cv.width/r.width, y=(ev.clientY-r.top)*cv.height/r.height;
+  const tx=Math.floor((x-geo.ox)/geo.ts), ty=Math.floor((y-geo.oy)/geo.ts); if(tx<0||ty<0||tx>=geo.W||ty>=geo.W) return -1; return ty*geo.W+tx;
+}
+function canPlace(p){
+  const dv=S&&S.dev; if(!dv||dv.phase==='done') return false; const m=dv.maze;
+  if(p<0||!m.g[p]||m.fw.has(p)||S.firewalls<1) return false;
+  const aiPos=dv.phase==='contain'?dv.ai.pos:m.center;
+  if(manh(m,p,aiPos)<=noFireRadius(dv.cap)) return false;
+  if(dv.phase==='contain'&&p===dv.ai.next) return false;
+  return true;
+}
+cv.addEventListener('mousemove',e=>{hover=tileAt(e);});
+cv.addEventListener('mouseleave',()=>{hover=-1;});
+cv.addEventListener('click',e=>{
+  if(!S||S.over||!S.dev) return; const p=tileAt(e);
+  if(!canPlace(p)){ if(p>=0&&S.dev.maze.g[p]){ sfx.funk(); if(S.firewalls<1) log('No firewalls left. Buy more in Procurement or with + Firewall.','dim'); } return; }
+  const m=S.dev.maze; m.fw.set(p,1); m.ver++; S.firewalls--; S.stats.fwPlaced++; sfx.pop();
+  if(S.dev.ai) S.dev.ai.plan=[];
+});
+cv.addEventListener('contextmenu',e=>{
+  e.preventDefault(); if(!S||!S.dev||S.dev.phase!=='train') return; const p=tileAt(e); const m=S.dev.maze;
+  if(m.fw.has(p)){ m.fw.delete(p); m.ver++; S.firewalls++; sfx.tink(); }
+});
+
+// ------------------------------------------------------------ END OF GAME
+function gameOver(kind, x){
+  S.over=true;
+  const models=S.history.map(m=>`${esc(m.name)} (${m.cap.toFixed(1)})`).join(' &rarr; ')||'none';
+  let head, sub, icon;
+  if(kind==='win'){ head='ASI achieved'; icon='company'; sub=`<b>${esc(S.deployed.name)}</b> is superintelligent, and it is on our side.`; sfx.hero(); setTimeout(()=>sfx.hero(),700); }
+  else if(kind==='escape'){ head='Containment breach'; icon='training'; sub=`A model of capability ${x.cap.toFixed(1)} reached an exit of the ${BOX[x.box].name}. It is now copying its weights to servers you don't control.`;
+    sfx.basso(); setTimeout(()=>sfx.basso(),500); $('desktop').classList.add('glitch'); setTimeout(()=>$('desktop').classList.remove('glitch'),1400); }
+  else { head='A rival reached ASI'; icon='mail'; sub=`<b>${esc(x.org)}</b> has brought ${esc(x.code)} online. It is superintelligent. Whether it is aligned is no longer your concern.`; sfx.basso(); }
+  const rows=S.rivals.map(r=>`<span class="k">${esc(r.org)}</span><span>${(r.cap-myCap())>=0?'+':''}${(r.cap-myCap()).toFixed(1)} vs you</span>`).join('');
+  log(`GAME OVER: ${head}.`,'hot');
+  setTimeout(()=>{
+    openDialog(`${appIcon(icon)}<h3 style="font-size:20px" class="${kind==='win'?'good':'hot'}">${head}</h3><p style="text-align:center">${sub}</p>
+      <div class="stat"><span class="k">Company</span><span>${esc(S.company)}</span><span class="k">Days elapsed</span><span>${Math.floor(S.day)} (${fmtDate(S.day)})</span>
+      <span class="k">Models deployed</span><span>${S.history.length}</span><span class="k">Capital raised</span><span>${fmtM(S.stats.raised+40)}</span><span class="k">Models terminated</span><span>${S.stats.kills}</span><span class="k">Researchers</span><span>${S.researchers.length}</span>${rows}</div>
+      <p class="dim" style="font-size:12px">Lineage: ${models}</p>
+      <div class="acts"><button id="end-out">Log Out</button><button class="primary" id="end-new">New Run</button></div>`,{noclose:true,wide:true});
+    $('end-new').onclick=doRestart; $('end-out').onclick=()=>{closeDialog(); logout();};
+  }, kind==='escape'?1300:300);
+}
+
+// ------------------------------------------------------------ RESTART / LOGOUT
+function restartRun(){
+  if(!S) return;
+  confirmDialog('Restart this run?', `<p style="text-align:center">Start over as <b>${esc(S.company)}</b> on ${DIFF_NAME[S.diff]} pace. Everything in this run is lost.</p>`, 'Restart', doRestart, true);
+}
+function doRestart(){ const c=S.company, d=S.diff; closeDialog(); startGame(c,d); }
+function logoutAsk(){ if(!S) return; confirmDialog(`Log out of ${esc(S.company)}?`, `<p style="text-align:center">This run will be lost.</p>`, 'Log Out', logout, true); }
+function logout(){ S=null; hideMenu(); $('desktop').style.display='none'; showLogin(); }
+
+// ------------------------------------------------------------ BOOT & LOGIN
+let pace='researcher';
+function showLogin(){
+  const L=$('login'); L.style.display='flex'; L.style.opacity='0'; requestAnimationFrame(()=>L.style.opacity='1');
+  setTimeout(()=>$('lg-name').focus(),100);
+}
+function tickLock(){
+  const d=new Date();
+  $('lg-time').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
+  $('lg-date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+}
+tickLock(); setInterval(tickLock,10000);
+$('lg-name').addEventListener('input',()=>{ $('lg-avatar').textContent=initials($('lg-name').value); });
+document.querySelectorAll('#lg-pace button').forEach(b=>b.onclick=()=>{ pace=b.dataset.d; sfx.tink(); document.querySelectorAll('#lg-pace button').forEach(x=>x.classList.toggle('on',x===b)); });
+function doLogin(){
+  const n=$('lg-name').value.trim()||'Paperclip Dynamics';
+  sfx.purr();
+  const L=$('login'); L.style.opacity='0';
+  setTimeout(()=>{ startGame(n,pace); },350);
+}
+$('lg-go').onclick=doLogin; $('lg-name').onkeydown=e=>{ if(e.key==='Enter') doLogin(); };
+let booted=false;
+function boot(){
+  if(booted) return; booted=true;
+  actx(); sfx.chime();
+  $('boot-hint').style.display='none'; const bb=document.querySelector('#boot .bbar'); bb.style.opacity='1';
+  const bar=bb.querySelector('i'); let p=0;
+  const iv=setInterval(()=>{ p+=Math.random()*9; bar.style.width=Math.min(100,p)+'%'; if(p>=100){ clearInterval(iv);
+    setTimeout(()=>{ $('boot').style.opacity='0'; showLogin(); setTimeout(()=>$('boot').style.display='none',650); },250); } },70);
+}
+const IS_APP=/Electron/i.test(navigator.userAgent);
+if(IS_APP){ setTimeout(boot,400); } else { $('boot').addEventListener('pointerdown',boot); document.addEventListener('keydown',()=>{ if(!booted) boot(); },{once:true}); }
+
+// ------------------------------------------------------------ SETTINGS APP
+$('set-snd').onchange=e=>{ SND.muted=!e.target.checked; updateVolIcon(); if(!SND.muted) sfx.pop(); };
+$('set-vol').oninput=e=>{ SND.vol=e.target.value/100; if(SND.master) SND.master.gain.value=SND.vol; updateVolIcon(); };
+$('set-vol').onchange=()=>sfx.pop();
+$('set-notif').onchange=e=>{ notifOn=e.target.checked; };
+$('set-layout').onclick=()=>{ resetLayout(); focusWin('settings'); };
+$('set-fs').onclick=toggleFS;
+$('set-restart').onclick=restartRun;
+$('set-logout').onclick=logoutAsk;
+function updateVolIcon(){
+  const on=!SND.muted&&SND.vol>0;
+  $('mb-vol').innerHTML=`<svg width="16" height="13" viewBox="0 0 16 13"><path d="M1 4.5h3l4-3.5v11l-4-3.5H1z" fill="#251a30"/>${on?'<path d="M10.5 4a3.5 3.5 0 0 1 0 5M12.5 2a6.3 6.3 0 0 1 0 9" fill="none" stroke="#251a30" stroke-width="1.4" stroke-linecap="round"/>':'<path d="M11 4.5l4 4M15 4.5l-4 4" stroke="#251a30" stroke-width="1.4" stroke-linecap="round"/>'}</svg>`;
+}
+updateVolIcon();
+$('mb-vol').addEventListener('pointerdown',e=>{ e.stopPropagation(); SND.muted=!SND.muted; $('set-snd').checked=!SND.muted; updateVolIcon(); if(!SND.muted) sfx.pop(); });
+
+// ------------------------------------------------------------ INPUT
+$('term').addEventListener('pointerup',()=>{ if(!getSelection().toString()) $('cmd').focus(); });
+$('cmd').addEventListener('keydown',e=>{ if(e.key==='Enter'){ termCmd($('cmd').value); $('cmd').value=''; } });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if(openMenu){hideMenu();return;} if(modalOpen&&!modalNoClose){ closeDialog(); return; } if(document.activeElement===$('cmd')) $('cmd').blur(); }
+});
+addEventListener('resize',()=>{ document.querySelectorAll('.win').forEach(w=>{ if(w.offsetLeft>innerWidth-80) w.style.left=Math.max(0,innerWidth-w.offsetWidth-10)+'px'; }); });
+initWindows();
+
+// ------------------------------------------------------------ MAIN LOOP
+let last=performance.now(), uiAcc=0;
+function frame(now){
+  const dtReal=Math.min(0.1,(now-last)/1000); last=now; tAnim+=dtReal;
+  if(S&&!S.over){
+    if(!modalOpen){ let days=dtReal*DAYS_PER_SEC; while(days>0&&!S.over){ const st=Math.min(days,0.05); tick(st); days-=st; } }
+    uiAcc+=dtReal; if(uiAcc>0.12){ uiAcc=0; renderUI(); }
+  }
+  drawMaze();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__G={get S(){return S}, set S(v){S=v}, newState, tick, startGame, genMaze, spawnAI, aiUpdate, openApp, scan, setFolder};
+</script>
+</body>
+</html>
