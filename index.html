@@ -286,6 +286,23 @@ input[type=range]{accent-color:var(--acc);width:100%}
 @keyframes lgm{50%{box-shadow:0 0 0 4px rgba(224,79,154,.2),0 0 40px rgba(217,138,28,.45)}}
 .tchoice{display:flex;gap:6px;flex-wrap:wrap}
 .tchoice button.on{background:var(--soft);border-color:var(--acc);color:#5d2391;box-shadow:0 0 0 1px var(--acc)}
+.st-note{font-size:12.5px;color:var(--ink2);line-height:1.45;margin:-2px 0 10px;max-width:640px}
+.tier .tk{font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+
+/* tutorial */
+#coach{position:fixed;z-index:4700;width:310px;display:none;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 18px 50px rgba(60,15,90,.3),0 0 0 1px rgba(162,76,230,.35)}
+#coach.pop{animation:sheet .2s ease-out}
+#coach .co-step{font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.3px;text-transform:uppercase}
+#coach h4{margin:4px 0 6px;font-size:15px}
+#coach p{margin:0;line-height:1.45;color:var(--ink2);font-size:13px}
+#coach .co-frz{margin-top:9px;font-size:12px;color:var(--acc-d);background:var(--soft);border-radius:6px;padding:3px 8px;display:inline-block}
+#coach .co-acts{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+#coach .co-skip{border:none;box-shadow:none;background:none!important;color:var(--ink3);padding:3px 0}
+#coach .co-skip:hover{color:var(--ink2)}
+#coach-ring{position:fixed;z-index:4650;pointer-events:none;display:none;border:2.5px solid var(--acc);border-radius:12px;box-shadow:0 0 0 5px rgba(162,76,230,.18);animation:ringp 1.4s infinite}
+@keyframes ringp{50%{box-shadow:0 0 0 11px rgba(224,79,154,.12)}}
+#lg-tut{display:flex;gap:7px;align-items:center;font-size:13px;color:#fff;text-shadow:0 1px 4px rgba(40,0,60,.3);cursor:default}
+#lg-tut input{accent-color:#a24ce6;width:15px;height:15px;margin:0}
 </style>
 </head>
 <body>
@@ -313,6 +330,7 @@ input[type=range]{accent-color:var(--acc);width:100%}
     <div id="lg-avatar">?</div>
     <div id="lg-row"><input type="text" id="lg-name" maxlength="28" placeholder="Name your company" autocomplete="off" spellcheck="false"><button id="lg-go" title="Log in">&#10140;</button></div>
     <div class="seg" id="lg-pace"><button data-d="intern">Intern</button><button data-d="researcher" class="on">Researcher</button><button data-d="doomer">Doomer</button></div>
+    <label id="lg-tut"><input type="checkbox" id="lg-tutcb"> Show me the tutorial</label>
     <div id="lg-hint">Rival pace sets how fast the competing labs move.<br>Goal: build an aligned superintelligence before anyone else, and never let a model escape.</div>
   </div>
   <div id="lg-foot">Alignment: a game about recursive self-improvement</div>
@@ -432,6 +450,7 @@ input[type=range]{accent-color:var(--acc);width:100%}
   </div>
 </div>
 
+<div id="coach-ring"></div><div id="coach"></div>
 <div id="dlg"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -753,6 +772,7 @@ function layoutDefault(){
 }
 function focusWin(id){
   const el=W(id); if(!el) return;
+  if(zTop>3000){ zTop=100; [...document.querySelectorAll('.win')].sort((a,b)=>(+a.style.zIndex||0)-(+b.style.zIndex||0)).forEach(w=>w.style.zIndex=++zTop); }
   el.style.zIndex=++zTop; activeApp=id;
   document.querySelectorAll('.win').forEach(w=>w.classList.toggle('inactive',w!==el));
   $('mb-app').textContent=APP_NAME[id];
@@ -842,7 +862,7 @@ function menuItems(which){
     case 'edit': return [{l:'Undo',dis:true,k:'⌘Z'},{l:'Redo',dis:true,k:'⇧⌘Z'},sep,{l:'Cut',dis:true,k:'⌘X'},{l:'Copy',dis:true,k:'⌘C'},{l:'Paste',dis:true,k:'⌘V'}];
     case 'view': return [{l:'Toggle Full Screen',fn:toggleFS,k:'⌃⌘F'},{l:'Reset Window Layout',fn:resetLayout}];
     case 'window': return [{l:'Minimize',fn:()=>activeApp&&minimizeWin(activeApp),k:'⌘M',dis:!activeApp},{l:'Zoom',fn:()=>activeApp&&toggleMax(activeApp),dis:!activeApp},sep,...WIN_IDS.map(id=>({l:APP_NAME[id],fn:()=>openApp(id)})),sep,{l:'Reset Window Layout',fn:resetLayout}];
-    case 'help': return [{l:'How to Play',fn:howTo},{l:'Keyboard Shortcuts',fn:shortcuts}];
+    case 'help': return [{l:'Start Tutorial',fn:startTutorial,dis:!live},{l:'How to Play',fn:howTo},{l:'Keyboard Shortcuts',fn:shortcuts}];
   }
   return [];
 }
@@ -888,6 +908,7 @@ function howTo(){
   <p><b>Mail &rarr; Procurement:</b> buy chips, sandboxes, firewalls and researchers. Request intel reports to see how far ahead or behind each rival is. Investor offers arrive in your Inbox.</p>
   <p><b>Training:</b> commit chips and a sandbox. When training ends, the model wakes up in the middle of the maze and hunts for an exit. Click the maze to place firewalls. It escapes if it reaches an exit before your researchers finish aligning it.</p>
   <p><b>Company:</b> your funds, reputation, deployed models and staff. Each deployed model makes the next one stronger, and better at escaping.</p>
+  <p class="dim">New here? Help &rarr; Start Tutorial walks you through your first model.</p>
   <div class="acts"><button class="primary" id="ht-ok">Got it</button></div>`,{wide:true});
   $('ht-ok').onclick=closeDialog;
 }
@@ -897,7 +918,8 @@ function shortcuts(){
 }
 
 // ------------------------------------------------------------ GAME FLOW
-function startGame(company, diff){
+function startGame(company, diff, withTutorial){
+  endTutorial(true);
   S=newState(company, diff);
   for(let i=0;i<3;i++) S.researchers.push(makeResearcher(0));
   mailFolder='inbox'; mailSel=null; lastDevKey=''; hover=-1; lastDayInt=-1;
@@ -930,6 +952,7 @@ Do not let one escape. Do not let a rival finish first. INTEL REPORTS tell you h
 - The Board`}, true);
   addMail(makeInvestorMail(INVESTORS.find(i=>i.id==='yc'), true), true);
   buildStore(); mailSel=board.id; setFolder('inbox'); renderAll();
+  if(withTutorial) setTimeout(startTutorial,750);
   setTimeout(()=>{ if(S&&S.day<5) notify('mail','Board of Directors','Welcome. Please read.',()=>{setFolder('inbox');selectMail(board.id);},'mail'); },900);
 }
 function tick(dt){
@@ -1292,15 +1315,17 @@ function buildStore(){
     <div class="st-funds"><span class="dim">Available funds</span><b id="st-funds"></b></div></div>
   <div class="st-sec">Compute</div>
   <div class="st-grid">
-    <div class="pc"><div class="pn"><span>Chips</span><span class="mid" id="pr-chip"></span></div><div class="pd">Raw compute, spent when you train. More chips make a more capable model.</div><div class="po">Owned: <b id="own-chips"></b></div>
+    <div class="pc" id="chip-card"><div class="pn"><span>Chips</span><span class="mid" id="pr-chip"></span></div><div class="pd">Raw compute, spent when you train. More chips make a more capable model.</div><div class="po">Owned: <b id="own-chips"></b></div>
       <div class="pb"><button data-buy="chip" data-n="1">+1</button><button data-buy="chip" data-n="5">+5</button><button data-buy="chip" data-n="10">+10</button><button data-buy="chip" data-n="25">+25</button></div></div>
   </div>
-  <div class="st-sec">Containment</div>
-  <div class="st-grid" style="margin-bottom:10px">
-    <div class="pc"><div class="pn"><span>Firewalls</span><span class="mid" id="pr-fw"></span></div><div class="pd">Place them in the sandbox maze. They block the model until it breaks through.</div><div class="po">Owned: <b id="own-fw"></b></div>
+  <div class="st-sec">Sandboxes</div>
+  <div class="st-note">Every training run happens inside a sandbox: a maze your new model wakes up in and tries to escape. You need one per run, and it is used up afterwards. Higher tiers are bigger mazes with fewer exits, so models take longer to get out.</div>
+  <div class="tiers" id="sb-sec">${BOX.map((B,i)=>`<div class="tier r${i}"><div class="tk">Sandbox &middot; ${STARS[i]} ${RAR[i]}</div><div class="tn">${B.name}</div><div class="td">${B.cells}&times;${B.cells} maze &middot; ${B.exits} exit${B.exits>1?'s':''}<br>Owned: <b id="own-box${i}"></b></div><button data-buy="box" data-t="${i}">Buy &middot; ${fmtM(B.price)}</button></div>`).join('')}</div>
+  <div class="st-sec">Firewalls</div>
+  <div class="st-grid">
+    <div class="pc" id="fw-card"><div class="pn"><span>Firewalls</span><span class="mid" id="pr-fw"></span></div><div class="pd">Walls you place inside a sandbox maze, during training or while the model is loose. They block it until it breaks through.</div><div class="po">Owned: <b id="own-fw"></b></div>
       <div class="pb"><button data-buy="fw" data-n="1">+1</button><button data-buy="fw" data-n="3">+3</button><button data-buy="fw" data-n="5">+5</button></div></div>
   </div>
-  <div class="tiers">${BOX.map((B,i)=>`<div class="tier r${i}"><div class="tn">${B.name}</div><div class="ts">${STARS[i]} ${RAR[i]}</div><div class="td">${B.cells}&times;${B.cells} maze &middot; ${B.exits} exits<br>Owned: <b id="own-box${i}"></b></div><button data-buy="box" data-t="${i}">${fmtM(B.price)}</button></div>`).join('')}</div>
   <div class="st-sec">Talent &amp; intelligence</div>
   <div class="st-grid">
     <div class="pc"><div class="pn"><span>Recruit a researcher</span></div><div class="pd">A random hire, from interns to legends. Researchers raise alignment speed. Each hire costs more than the last.</div><div class="po">Staff: <b id="own-staff"></b></div>
@@ -1522,6 +1547,74 @@ cv.addEventListener('contextmenu',e=>{
   if(m.fw.has(p)){ m.fw.delete(p); m.ver++; S.firewalls++; sfx.tink(); }
 });
 
+// ------------------------------------------------------------ TUTORIAL
+const TUT=[
+  {title:'Welcome to your lab', freeze:true, next:'Start',
+   text:()=>`You just founded <b>${esc(S.company)}</b>. Three rival labs are racing you to superintelligence. This tutorial walks you through training and deploying your first model.`},
+  {title:'Open Procurement', freeze:true, target:()=>$('mail-store'), onShow:()=>openApp('mail'),
+   done:()=>mailFolder==='store',
+   text:()=>`Everything you buy comes through <b>Mail</b>. Click <b>Procurement</b> to open the store.`},
+  {title:'Buy chips', freeze:true, target:()=>$('chip-card'), onShow:()=>{openApp('mail'); if(mailFolder!=='store') setFolder('store');},
+   done:()=>S.chips>=10||!!S.dev, next:'Continue', canNext:()=>S.chips>=1,
+   text:()=>`Chips are compute. The more chips you put into a training run, the more capable the model. Buy <b>10</b> to start.`},
+  {title:'Buy a sandbox', freeze:true, target:()=>$('sb-sec'), onShow:()=>{openApp('mail'); if(mailFolder!=='store') setFolder('store');},
+   done:()=>S.boxes.length>=1||!!S.dev,
+   text:()=>`Every model is trained inside a <b>sandbox</b>: a maze it wakes up in and tries to escape. Buy one. <b>Docker Jail</b> is cheap but small, with 4 exits. <b>VM Isolate</b> is bigger, with 3.`},
+  {title:'Grab some firewalls', freeze:true, target:()=>$('fw-card'), onShow:()=>{openApp('mail'); if(mailFolder!=='store') setFolder('store');},
+   done:()=>S.firewalls>=3||!!S.dev, next:'Continue',
+   text:()=>`Firewalls are walls you place in the maze to slow the model down. It can break through them, but that takes time. Two or three is a good start.`},
+  {title:'Start training', freeze:true, target:()=>$('tr-train'), onShow:()=>openApp('training'),
+   done:()=>!!S.dev,
+   text:()=>`In <b>Training</b>, press <b>Train New Model</b>. Choose how many chips to commit and which sandbox to use. The clock starts when training begins.`},
+  {title:'Fortify the sandbox', target:()=>$('maze-wrap'), wait:()=>S.dev&&S.dev.phase==='train',
+   done:()=>!S.dev||S.dev.phase!=='train', next:'Got it',
+   text:()=>`The model is asleep in the middle of the maze. When training ends it wakes up and heads for the green <b>EXIT</b> squares. Click open squares to place firewalls in its way. You can't build inside the dotted zone around it. Right-click takes a firewall back while it's still asleep.`},
+  {title:'It\u2019s awake', target:()=>W('training'), wait:()=>S.dev&&S.dev.phase==='contain',
+   done:()=>S.history.length>0||(!!S.dev&&S.dev.phase==='done'), next:'Got it',
+   text:()=>`The model is hunting for an exit. Your researchers are aligning it: the bar at the top of Training fills as they work. If the model reaches an exit first, it escapes and you lose. Keep placing firewalls in its path. <b>Kill Switch</b> destroys it if things go wrong.`},
+  {title:'Deployed!', target:()=>W('company'), wait:()=>S.history.length>0, onShow:()=>openApp('company'), next:'Finish',
+   text:()=>`Deployed models earn <b>reputation</b>, which brings investor offers to your Inbox. Each model also makes the next one stronger, and smarter about escaping. Use <b>Request Intel Report</b> in Mail to see where rivals stand. Nobody knows how much capability superintelligence takes, so keep going.`},
+];
+let tut=null;
+function startTutorial(){ if(!S||S.over) return; tut={i:0,shown:-1}; }
+function endTutorial(silent){
+  if(tut&&!silent){ try{localStorage.setItem('alignment.tutorialDone','1');}catch(e){} }
+  tut=null; $('coach').style.display='none'; $('coach-ring').style.display='none';
+}
+function tutFreeze(){ return !!(tut&&TUT[tut.i]&&TUT[tut.i].freeze); }
+function tutUpdate(){
+  if(!tut) return;
+  if(!S||S.over){ endTutorial(true); return; }
+  let st=TUT[tut.i];
+  while(st&&st.done&&st.done()){ tut.i++; st=TUT[tut.i]; }
+  if(!st){ endTutorial(); return; }
+  const c=$('coach'), ring=$('coach-ring');
+  if(modalOpen||(st.wait&&!st.wait())){ c.style.display='none'; ring.style.display='none'; return; }
+  if(tut.shown!==tut.i){
+    tut.shown=tut.i; if(st.onShow) st.onShow();
+    c.innerHTML=`<div class="co-step">Tutorial &middot; ${tut.i+1} of ${TUT.length}</div><h4>${st.title}</h4><p>${st.text()}</p>${st.freeze?'<div class="co-frz">The clock is stopped during setup.</div>':''}
+      <div class="co-acts"><button class="co-skip" id="co-skip">Skip tutorial</button>${st.next?`<button class="primary" id="co-next">${st.next}</button>`:''}</div>`;
+    $('co-skip').onclick=()=>{ endTutorial(); sfx.pop(); };
+    if($('co-next')) $('co-next').onclick=()=>{ if(!tut) return; tut.i++; sfx.tink(); };
+    c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); sfx.tink();
+  }
+  const nb=$('co-next'); if(nb) nb.disabled=st.canNext?!st.canNext():false;
+  c.style.display='block';
+  const t=st.target&&st.target(); let r=t&&t.getBoundingClientRect();
+  if(r&&(r.width<2||r.height<2||t.closest('.closed,.min'))) r=null;
+  if(r){ ring.style.display='block'; ring.style.left=(r.left-6)+'px'; ring.style.top=(r.top-6)+'px'; ring.style.width=(r.width+12)+'px'; ring.style.height=(r.height+12)+'px'; }
+  else ring.style.display='none';
+  const bw=c.offsetWidth, bh=c.offsetHeight; let x, y;
+  if(!r){ x=(innerWidth-bw)/2; y=(innerHeight-bh)/2-40; }
+  else {
+    if(r.right+20+bw<innerWidth-8) x=r.right+20;
+    else if(r.left-20-bw>8) x=r.left-20-bw;
+    else { x=clamp(r.left,8,innerWidth-bw-8); y=(r.bottom+20+bh<innerHeight-90)?r.bottom+20:Math.max(34,r.top-bh-20); }
+    if(y===undefined) y=clamp(r.top+(r.height>bh?0:(r.height-bh)/2),34,innerHeight-bh-90);
+  }
+  c.style.left=Math.round(x)+'px'; c.style.top=Math.round(y)+'px';
+}
+
 // ------------------------------------------------------------ END OF GAME
 function gameOver(kind, x){
   S.over=true;
@@ -1550,7 +1643,7 @@ function restartRun(){
 }
 function doRestart(){ const c=S.company, d=S.diff; closeDialog(); startGame(c,d); }
 function logoutAsk(){ if(!S) return; confirmDialog(`Log out of ${esc(S.company)}?`, `<p style="text-align:center">This run will be lost.</p>`, 'Log Out', logout, true); }
-function logout(){ S=null; hideMenu(); $('desktop').style.display='none'; showLogin(); }
+function logout(){ endTutorial(true); S=null; hideMenu(); $('desktop').style.display='none'; showLogin(); }
 
 // ------------------------------------------------------------ BOOT & LOGIN
 let pace='researcher';
@@ -1570,9 +1663,11 @@ function doLogin(){
   const n=$('lg-name').value.trim()||'Paperclip Dynamics';
   sfx.purr();
   const L=$('login'); L.style.opacity='0';
-  setTimeout(()=>{ startGame(n,pace); },350);
+  const tutOn=$('lg-tutcb').checked;
+  setTimeout(()=>{ startGame(n,pace,tutOn); },350);
 }
 $('lg-go').onclick=doLogin; $('lg-name').onkeydown=e=>{ if(e.key==='Enter') doLogin(); };
+try{ $('lg-tutcb').checked=!localStorage.getItem('alignment.tutorialDone'); }catch(e){ $('lg-tutcb').checked=true; }
 let booted=false;
 function boot(){
   if(booted) return; booted=true;
@@ -1615,15 +1710,15 @@ let last=performance.now(), uiAcc=0;
 function frame(now){
   const dtReal=Math.min(0.1,(now-last)/1000); last=now; tAnim+=dtReal;
   if(S&&!S.over){
-    if(!modalOpen){ let days=dtReal*DAYS_PER_SEC; while(days>0&&!S.over){ const st=Math.min(days,0.05); tick(st); days-=st; } }
+    if(!modalOpen&&!tutFreeze()){ let days=dtReal*DAYS_PER_SEC; while(days>0&&!S.over){ const st=Math.min(days,0.05); tick(st); days-=st; } }
     uiAcc+=dtReal; if(uiAcc>0.12){ uiAcc=0; renderUI(); }
   }
-  drawMaze();
+  drawMaze(); tutUpdate();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-window.__G={get S(){return S}, set S(v){S=v}, newState, tick, startGame, genMaze, spawnAI, aiUpdate, openApp, scan, setFolder};
+window.__G={get S(){return S}, set S(v){S=v}, get tut(){return tut}, startTutorial, newState, tick, startGame, genMaze, spawnAI, aiUpdate, openApp, scan, setFolder};
 </script>
 </body>
 </html>
